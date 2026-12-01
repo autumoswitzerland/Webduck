@@ -444,7 +444,16 @@ def register():
                                 f"color: {TEXT_DIM}"
                             )
                         else:
-                            ui.label(data).style("color: #f64337")
+                            if result.get("error_code") == "external_access_blocked":
+                                ui.notification(
+                                    _("external_access_hint"),
+                                    type="negative",
+                                    timeout=None,
+                                    close_button=True,
+                                )
+                                ui.label(_("external_access_hint")).style("color: #f64337")
+                            else:
+                                ui.label(data).style("color: #f64337")
                             all_ok = False
                     # Save the query to the per-user history and clear the
                     # editor only if every statement succeeded.
@@ -695,9 +704,16 @@ def register():
                             success_count += 1
                         else:
                             error_count += 1
-                            ui.label(result["error"]).style(
-                                "color: #f64337"
-                            )
+                            if result.get("error_code") == "external_access_blocked":
+                                ui.notification(
+                                    _("external_access_hint"),
+                                    type="negative",
+                                    timeout=None,
+                                    close_button=True,
+                                )
+                                ui.label(_("external_access_hint")).style("color: #f64337")
+                            else:
+                                ui.label(result["error"]).style("color: #f64337")
 
                     if error_count == 0 and success_count > 0:
                         key = (

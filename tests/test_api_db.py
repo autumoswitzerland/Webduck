@@ -257,3 +257,69 @@ class TestTrafficMonitoring:
         assert resp.status_code == 401
         after = sum(shared_storage.db_access_series(60, 2))
         assert after == before
+
+
+class TestExternalAccess:
+    def _auth(self, token):
+        return {"Authorization": f"Bearer {token}"}
+
+    def test_query_file_op_blocked(self, fastapi_client, auth_token, setup_db, tmp_data):
+        src = tmp_data / "data.csv"
+        src.write_text("id\n1\n")
+        resp = fastapi_client.post(
+            "/db/projects/myproj/databases/db1/query",
+            json={"sql": f"SELECT * FROM read_csv_auto('{src}')"},
+            headers=setup_db,
+        )
+        assert resp.status_code == 403
+        assert "External file access is disabled" in resp.json()["detail"]
+
+    def test_import_blocked_when_external_access_disabled(self, fastapi_client, auth_token, setup_db, tmp_data):
+        src = tmp_data / "data.csv"
+        src.write_text("id\n1\n")
+        resp = fastapi_client.post(
+            "/db/projects/myproj/databases/db1/import/t",
+            params={"path": str(src)},
+            headers=setup_db,
+        )
+        assert resp.status_code == 403
+        assert "External file access is disabled" in resp.json()["detail"]
+
+    def test_import_path_outside_root_rejected(self, fastapi_client, auth_token, setup_db, tmp_data):
+        outside = tmp_data.parent / "outside.csv"
+        outside.write_text("id\n1\n")
+        h = self._auth(auth_token)
+        fastapi_client.put(
+            "/admin/projects/myproj/databases/db1/external-access",
+            json={"enabled": True},
+            headers=h,
+        )
+        resp = fastapi_client.post(
+            "/db/projects/myproj/databases/db1/import/t",
+            params={"path": str(outside)},
+            headers=setup_db,
+        )
+        assert resp.status_code == 403
+        assert "import/export root" in resp.json()["detail"]
+
+    def test_export_path_outside_root_rejected(self, fastapi_client, auth_token, setup_db, tmp_data):
+        outside = tmp_data.parent / "outside.csv"
+        h = self._auth(auth_token)
+        fastapi_client.put(
+            "/admin/projects/myproj/databases/db1/external-access",
+            json={"enabled": True},
+            headers=h,
+        )
+        # create table
+        fastapi_client.post(
+            "/db/projects/myproj/databases/db1/write",
+            json={"sql": "CREATE TABLE t(id INTEGER); INSERT INTO t VALUES (1);"},
+            headers=setup_db,
+        )
+        resp = fastapi_client.get(
+            "/db/projects/myproj/databases/db1/export/t",
+            params={"path": str(outside)},
+            headers=setup_db,
+        )
+        assert resp.status_code == 403
+        assert "import/export root" in resp.json()["detail"]

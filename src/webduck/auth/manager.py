@@ -303,6 +303,88 @@ class ProjectAuth:
             json.dump(config, f, indent=2)
         return True
 
+    def is_database_external_access_enabled(self, project: str, database: str) -> bool:
+        """Check whether external file/URL access is enabled for a database.
+
+        External access is independent of write protection and passwords.
+        Missing setting means legacy behavior: external access enabled for
+        databases that existed before this feature. Newly created or newly
+        discovered databases get an explicit disabled setting.
+
+        The ``_external_access_migrated`` marker is used to preserve legacy
+        behavior for pre-existing databases while keeping newly appearing
+        databases locked by default.
+        """
+        config = self.get_project_config(project)
+        self._ensure_external_access_migrated(project, config)
+        config = self.get_project_config(project)
+        db_config = config.get("databases", {}).get(database, {})
+        if "external_access" in db_config:
+            return bool(db_config["external_access"])
+        # After migration, missing means newly discovered database -> locked.
+        # Before migration (should be rare after ensure), be safe for legacy.
+        if config.get("_external_access_migrated"):
+            return False
+        return True
+
+    def set_database_external_access(self, project: str, database: str, enabled: bool) -> bool:
+        """Set whether external file/URL access is allowed for a database.
+
+        Stored as ``databases.<db>.external_access``.  ``False`` blocks
+        DuckDB file operations such as COPY, read_*_auto and ATTACH.
+        """
+        config_path = self._get_project_config_path(project)
+        config = self.get_project_config(project)
+        self._ensure_external_access_migrated(project, config)
+        config = self.get_project_config(project)
+
+        if "databases" not in config:
+            config["databases"] = {}
+        if database not in config["databases"]:
+            config["databases"][database] = {}
+
+        config["databases"][database]["external_access"] = bool(enabled)
+
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(config_path, "w") as f:
+            json.dump(config, f, indent=2)
+        return True
+
+    def ensure_database_external_access_default(self, project: str, database: str, enabled: bool) -> None:
+        """Set external access default only when no explicit setting exists.
+
+        Currently unused; kept intentionally as a non-security-sensitive helper.
+        """
+        config = self.get_project_config(project)
+        self._ensure_external_access_migrated(project, config)
+        config = self.get_project_config(project)
+        db_config = config.get("databases", {}).get(database, {})
+        if "external_access" in db_config:
+            return
+        self.set_database_external_access(project, database, enabled)
+
+    def _ensure_external_access_migrated(self, project: str, config: dict) -> None:
+        """Preserve legacy external-access behavior for pre-existing databases.
+
+        Existing databases without an explicit setting must keep external
+        access enabled. Newly discovered databases after this migration must
+        default to disabled. We mark the project as migrated and explicitly
+        write enabled for all currently known database files without a setting.
+        """
+        if config.get("_external_access_migrated"):
+            return
+        project_dir = self.data_dir / project
+        if not project_dir.exists():
+            return
+        databases = config.setdefault("databases", {})
+        for db_path in project_dir.glob("*.duckdb"):
+            name = db_path.stem
+            db_cfg = databases.setdefault(name, {})
+            if "external_access" not in db_cfg:
+                db_cfg["external_access"] = True
+        config["_external_access_migrated"] = True
+        self._write_project_config(project, config)
+
     def remove_database_password(self, project: str, database: str) -> bool:
         """Remove the password hashes for a database.
 

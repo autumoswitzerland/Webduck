@@ -5,6 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-01
+
+### Added
+- **Per-database external access lock**: Each database can block DuckDB external
+  file/URL access independently of write protection. The setting is stored in
+  `data/<project>/.project.json` as `databases.<db>.external_access` (boolean).
+  - **Web UI**: New icon toggle next to write protection in the Projects view
+    (`public_off`, amber when external access is locked/disabled).
+  - **Admin API**: `PUT /admin/projects/{project}/databases/{db}/external-access`
+    with body `{"enabled": true|false}`.
+- **Clear blocked-access errors**: When external access is blocked, the Web UI
+  shows a targeted notification/message instead of a raw DuckDB error. The REST
+  API returns a clean JSON error with HTTP `403` and
+  `detail="External file access is disabled for this database."`
+  (query responses also include `error_code="external_access_blocked"`).
+- **Configurable REST import/export root**: `server.import_export_root` in
+  `webduck.yaml` defines the allowed root for caller-supplied REST
+  import/export server paths. Empty/default means `data_dir`.
+
+### Changed
+- **Default behavior for external access**:
+  - **New databases created by WebDuck**: external access is explicitly locked
+    (`external_access=false`, DuckDB `enable_external_access=false`).
+  - **Existing databases without an explicit setting** (pre-2.1.0 behavior):
+    keep legacy behavior on first 2.1.0 access/migration — external access
+    remains enabled (`true`). WebDuck marks the project as migrated with
+    `_external_access_migrated` in `.project.json`.
+  - **Newly discovered database files after migration** (a `.duckdb` file
+    appears in the project directory without an explicit setting): treated as
+    locked (`external_access=false`) by default.
+  - An explicit `external_access` setting is always respected.
+- **REST server-path validation**: Caller-supplied import/export paths for REST
+  endpoints must resolve inside `server.import_export_root`. If the configured
+  root is empty, the allowed root is `data_dir`. Paths outside the root are
+  rejected with HTTP `403`. This applies to REST caller-supplied server paths;
+  the Web UI continues to use managed upload/download temp files.
+
+### Security
+- **DuckDB external access enforcement**: `enable_external_access` is set on
+  relevant DuckDB connections according to the per-database setting. When
+  locked, file/URL operations such as `COPY`, `read_csv_auto()`,
+  `read_parquet()`, `read_json_auto()`, `read_text()`, and `ATTACH` are
+  blocked. SQL editor/console, SQL upload, GUI import/export, and REST
+  query/write/import/export paths respect this setting; there is no bypass.
+- **Independent controls**: External access lock is independent of write
+  protection. A database can be read-only, external-access-locked, both, or
+  neither.
+- **Maintenance operations remain available**: Internal maintenance operations,
+  including database compaction, continue to work even when external access is
+  locked.
+
 ## [2.0.0] - 2026-11-27
 
 ### Changed

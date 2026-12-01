@@ -80,9 +80,10 @@ class TestStorageEngine:
         assert len(info["tables"]) == 1
         assert info["tables"][0]["name"] == "users"
 
-    def test_import_export_csv(self, storage, tmp_data):
+    def test_import_export_csv(self, storage, project_auth, tmp_data):
         (tmp_data / "p").mkdir()
         storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", True)
 
         # Write CSV
         csv_file = tmp_data / "data.csv"
@@ -101,9 +102,10 @@ class TestStorageEngine:
         assert out.exists()
         assert "Alice" in out.read_text()
 
-    def test_import_export_parquet(self, storage, tmp_data):
+    def test_import_export_parquet(self, storage, project_auth, tmp_data):
         (tmp_data / "p").mkdir()
         storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", True)
 
         # Create Parquet file
         pq_file = tmp_data / "data.parquet"
@@ -130,9 +132,10 @@ class TestStorageEngine:
         result = duckdb.sql(f"SELECT * FROM read_parquet('{out}') ORDER BY id").fetchall()
         assert result == [(1, "Alice", 95.5), (2, "Bob", 87.3)]
 
-    def test_import_export_json(self, storage, tmp_data):
+    def test_import_export_json(self, storage, project_auth, tmp_data):
         (tmp_data / "p").mkdir()
         storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", True)
 
         # Write JSON
         json_file = tmp_data / "data.json"
@@ -172,9 +175,10 @@ class TestStorageEngine:
         result = storage.import_json("p", "db", "t", tmp_data / "nope.json")
         assert result["success"] is False
 
-    def test_import_data_dispatch(self, storage, tmp_data):
+    def test_import_data_dispatch(self, storage, project_auth, tmp_data):
         (tmp_data / "p").mkdir()
         storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", True)
 
         # CSV dispatch
         csv_file = tmp_data / "d.csv"
@@ -526,9 +530,104 @@ class TestWriteProtection:
     def test_unprotected_import_still_works(self, storage, project_auth, tmp_data):
         (tmp_data / "p").mkdir()
         storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", True)
         csv_path = tmp_data / "data.csv"
         csv_path.write_text("id\n1\n")
         result = storage.import_csv("p", "db", "t", csv_path)
+        assert result["success"] is True
+
+
+class TestExternalAccess:
+    def test_new_database_defaults_locked(self, storage, project_auth, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        assert project_auth.is_database_external_access_enabled("p", "db") is False
+
+    def test_legacy_missing_setting_defaults_enabled(self, storage, project_auth, tmp_data):
+        proj = tmp_data / "p"
+        proj.mkdir()
+        # Simulate pre-existing db and config without external_access.
+        storage.create_database("p", "db")
+        # overwrite config to legacy shape without external_access key
+        cfg = proj / ".project.json"
+        cfg.write_text('{"databases": {"db": {"write_protected": false}}}')
+        from webduck.auth.manager import ProjectAuth
+        pa2 = ProjectAuth(tmp_data)
+        assert pa2.is_database_external_access_enabled("p", "db") is True
+
+    def test_locked_db_blocks_file_operations(self, storage, project_auth, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", False)
+        src_csv = tmp_data / "data.csv"
+        src_csv.write_text("id\n1\n")
+        src_json = tmp_data / "data.json"
+        src_json.write_text('[{"id":1}]')
+        src_parquet = tmp_data / "data.parquet"
+        duckdb.connect().execute(f"COPY (SELECT 1 AS id) TO '{src_parquet}' (FORMAT PARQUET)").close()
+        out = tmp_data / "out.csv"
+        checks = [
+            f"SELECT * FROM read_csv_auto('{src_csv}')",
+            f"SELECT * FROM read_text('{src_csv}')",
+            f"SELECT * FROM read_parquet('{src_parquet}')",
+            f"SELECT * FROM read_json_auto('{src_json}')",
+            f"COPY (SELECT 1 AS id) TO '{out}' (FORMAT CSV, HEADER)",
+        ]
+        for sql in checks:
+            result = storage.execute_query("p", "db", sql)
+            assert result["success"] is False, sql
+            assert result.get("error_code") == "external_access_blocked", result
+
+    def test_locked_db_blocks_attach(self, storage, project_auth, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", False)
+        other = tmp_data / "other.duckdb"
+        duckdb.connect(str(other)).close()
+        result = storage.execute_query("p", "db", f"ATTACH '{other}' AS otherdb")
+        assert result["success"] is False
+        assert result.get("error_code") == "external_access_blocked"
+
+    def test_locked_db_allows_normal_sql(self, storage, project_auth, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", False)
+        assert storage.execute_query("p", "db", "CREATE TABLE t(id INTEGER)", read_only=False)["success"] is True
+        assert storage.execute_query("p", "db", "INSERT INTO t VALUES (1)", read_only=False)["success"] is True
+        sel = storage.execute_query("p", "db", "SELECT * FROM t")
+        assert sel["success"] is True
+        assert sel["rows"] == [[1]]
+
+    def test_enabled_db_allows_file_operations(self, storage, project_auth, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", True)
+        src = tmp_data / "data.csv"
+        src.write_text("id\n1\n")
+        out = tmp_data / "out.csv"
+        assert storage.execute_query("p", "db", f"CREATE TABLE t AS SELECT * FROM read_csv_auto('{src}')", read_only=False)["success"] is True
+        assert storage.execute_query("p", "db", f"COPY t TO '{out}' (FORMAT CSV, HEADER)", read_only=False)["success"] is True
+        assert out.exists()
+
+    def test_external_access_independent_of_write_protection(self, storage, project_auth, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        project_auth.set_database_write_protected("p", "db", True)
+        project_auth.set_database_external_access("p", "db", False)
+        src = tmp_data / "data.csv"
+        src.write_text("id\n1\n")
+        result = storage.execute_query("p", "db", f"SELECT * FROM read_csv_auto('{src}')")
+        assert result["success"] is False
+        assert result.get("error_code") == "external_access_blocked"
+        # write protection still blocks writes, external access still blocked
+        result2 = storage.execute_query("p", "db", "CREATE TABLE t(id INTEGER)", read_only=False)
+        assert result2["success"] is False
+
+    def test_compact_works_when_external_access_locked(self, storage, project_auth, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        project_auth.set_database_external_access("p", "db", False)
+        result = storage.compact_database("p", "db")
         assert result["success"] is True
 
 

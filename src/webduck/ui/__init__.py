@@ -1,2 +1,0 @@
-"""WebDuck Web UI."""
-

@@ -184,6 +184,18 @@ msgstr "Write protection removed. The database is writable again."
 msgid "write_protection_hint"
 msgstr "This database is write-protected (read-only). Write operations are blocked."
 
+msgid "external_access"
+msgstr "External access protection"
+
+msgid "external_access_on"
+msgstr "External access enabled. File operations are allowed."
+
+msgid "external_access_off"
+msgstr "External access disabled. File operations are blocked."
+
+msgid "external_access_hint"
+msgstr "External file access is disabled for this database. File operations such as COPY, read_csv_auto(), read_parquet(), read_json_auto(), read_text(), and ATTACH are blocked."
+
 # SQL Editor
 msgid "sql_editor"
 msgstr "SQL Queries"

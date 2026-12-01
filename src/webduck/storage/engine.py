@@ -342,10 +342,12 @@ class StorageEngine:
         # create the same database file simultaneously.
         lock = self._get_lock(str(db_path))
         with lock.write():
-            con = duckdb.connect(str(db_path))
+            con = duckdb.connect(str(db_path), config=self._duckdb_connect_config(False))
             con.close()
+        from webduck.auth.manager import ProjectAuth
+        # Explicitly lock external access for newly created databases.
+        ProjectAuth(self.data_dir).set_database_external_access(project, database, False)
         return True
-
     def delete_database(self, project: str, database: str) -> bool:
         """Delete a database."""
         db_path = self._get_db_path(project, database)
@@ -389,7 +391,7 @@ class StorageEngine:
 
         lock = self._get_lock(str(db_path))
         with lock.write():
-            con = duckdb.connect(str(db_path))
+            con = duckdb.connect(str(db_path), config=self._duckdb_connect_config(False))
             try:
                 con.execute("CHECKPOINT")
                 row = con.execute("PRAGMA database_size").fetchone()
@@ -468,14 +470,16 @@ class StorageEngine:
                 tmp_path.unlink(missing_ok=True)
 
                 # 1. Flush the WAL into the main file so the copy is complete.
-                con = duckdb.connect(str(db_path))
+                con = duckdb.connect(str(db_path), config=self._duckdb_connect_config(False))
                 try:
                     con.execute("CHECKPOINT")
                 finally:
                     con.close()
 
                 # 2. Copy the source (read-only) into a fresh file.
-                mem = duckdb.connect(":memory:")
+                # External access is required here for ATTACH/COPY on internal
+                # maintenance files; no user SQL is executed on this connection.
+                mem = duckdb.connect(":memory:", config=self._duckdb_connect_config(True))
                 try:
                     mem.execute(f"ATTACH '{db_path}' AS src (READ_ONLY)")
                     mem.execute(f"ATTACH '{tmp_path}' AS dst")
@@ -948,6 +952,25 @@ class StorageEngine:
 
         return ProjectAuth(self.data_dir).is_database_write_protected(project, database)
 
+    def _is_external_access_enabled(self, project: str, database: str) -> bool:
+        """Check whether DuckDB external access is enabled for a database."""
+        from webduck.auth.manager import ProjectAuth
+
+        return ProjectAuth(self.data_dir).is_database_external_access_enabled(project, database)
+
+    @staticmethod
+    def _duckdb_connect_config(external_access_enabled: bool) -> dict[str, str]:
+        return {"enable_external_access": "true" if external_access_enabled else "false"}
+
+    @staticmethod
+    def _is_external_access_error(error: Exception | str) -> bool:
+        msg = str(error).lower()
+        return (
+            "enable_external_access" in msg
+            or ("external access" in msg and "disabled" in msg)
+            or ("permission error" in msg and "file system" in msg and "disabled" in msg)
+        )
+
     def execute_query(
         self,
         project: str,
@@ -980,10 +1003,15 @@ class StorageEngine:
         if not read_only and self._is_write_protected(project, database):
             read_only = True
 
+        external_access_enabled = self._is_external_access_enabled(project, database)
         lock = self._get_lock(str(db_path))
         with (lock.read() if read_only else lock.write()):
             try:
-                con = duckdb.connect(str(db_path), read_only=read_only)
+                con = duckdb.connect(
+                    str(db_path),
+                    read_only=read_only,
+                    config=self._duckdb_connect_config(external_access_enabled),
+                )
                 try:
                     result = con.execute(sql, params or None)
                     # `result` is None for DDL/DML statements that don't return
@@ -1006,6 +1034,17 @@ class StorageEngine:
                 finally:
                     con.close()
             except Exception as e:
+                if self._is_external_access_error(e):
+                    return {
+                        "success": False,
+                        "error_code": "external_access_blocked",
+                        "error": (
+                            "External file access is disabled for this database. "
+                            "Enable external access to use file operations such as "
+                            "COPY, read_csv_auto(), read_parquet(), read_json_auto(), "
+                            "read_text(), or ATTACH."
+                        ),
+                    }
                 error_msg = str(e)
                 # DuckDB throws "Catalog Error" when you try to DROP a table
                 # that is referenced by a foreign key. Since the error message
@@ -1051,7 +1090,11 @@ class StorageEngine:
         target = m.group(1)
 
         try:
-            con = duckdb.connect(str(db_path), read_only=True)
+            con = duckdb.connect(
+                str(db_path),
+                read_only=True,
+                config=self._duckdb_connect_config(False),
+            )
             try:
                 # `duckdb_constraints()` is a system catalog function that
                 # returns all constraints across all tables. We filter to

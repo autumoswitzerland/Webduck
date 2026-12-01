@@ -15,12 +15,16 @@ Usage:
 
 import csv
 import json
+import shutil
+import tempfile
 import threading
 import time
+from pathlib import Path
 
 import duckdb
 import httpx2 as httpx
 import pytest
+import yaml
 
 # ---------------------------------------------------------------------------
 # HTTP client for live server
@@ -114,10 +118,42 @@ def client(request):
     return ServerClient(url)
 
 
+def _get_import_export_root() -> Path:
+    """Resolve the server's allowed import/export root for live API tests.
+
+    Positive import/export tests create files on disk and pass their paths to
+    the REST API. The server validates these paths against
+    ``server.import_export_root`` (default: ``data_dir``), so test files must
+    be placed inside that allowed root.
+    """
+    cfg_path = Path("webduck.yaml")
+    if cfg_path.exists():
+        cfg = yaml.safe_load(cfg_path.read_text()) or {}
+        server = cfg.get("server", {}) or {}
+        root = server.get("import_export_root", "")
+        data_dir = server.get("data_dir", "data")
+        if root and str(root).strip():
+            return Path(str(root)).expanduser().resolve()
+        return Path(str(data_dir)).expanduser().resolve()
+    return Path("data").resolve()
+
+
 @pytest.fixture
-def csv_file(tmp_path):
+def allowed_tmp():
+    """Temp directory inside the server's allowed import/export root."""
+    root = _get_import_export_root()
+    root.mkdir(parents=True, exist_ok=True)
+    d = Path(tempfile.mkdtemp(prefix="webduck-test-", dir=str(root)))
+    try:
+        yield d
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+@pytest.fixture
+def csv_file(allowed_tmp):
     """Write a small CSV file for import tests."""
-    p = tmp_path / "test_data.csv"
+    p = allowed_tmp / "test_data.csv"
     with open(p, "w", newline="") as f:
         csv.writer(f).writerows([
             ["id", "name", "score"],
@@ -129,9 +165,9 @@ def csv_file(tmp_path):
 
 
 @pytest.fixture
-def parquet_file(tmp_path):
+def parquet_file(allowed_tmp):
     """Write a small Parquet file for import tests."""
-    p = tmp_path / "test_data.parquet"
+    p = allowed_tmp / "test_data.parquet"
     con = duckdb.connect()
     con.execute("CREATE TABLE t (id INTEGER, name VARCHAR, score DOUBLE)")
     con.execute("INSERT INTO t VALUES (1, 'Alice', 95.5), (2, 'Bob', 87.3), (3, 'Charlie', 91.0)")
@@ -141,9 +177,9 @@ def parquet_file(tmp_path):
 
 
 @pytest.fixture
-def json_file(tmp_path):
+def json_file(allowed_tmp):
     """Write a small JSON file for import tests."""
-    p = tmp_path / "test_data.json"
+    p = allowed_tmp / "test_data.json"
     rows = [
         {"id": 1, "name": "Alice", "score": 95.5},
         {"id": 2, "name": "Bob", "score": 87.3},
@@ -347,7 +383,7 @@ class TestDatabases:
 class TestPassword:
     def test_set_password(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Set write password for 'db_main' database", ia)
+        step("Set write password for 'alpha/db_main'", ia)
 
         resp = client.put(
             "/admin/projects/alpha/databases/db_main/password",
@@ -359,12 +395,12 @@ class TestPassword:
 
     def test_verify_lock_icon_gui(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("VERIFY: Check 'db_main' in GUI — lock icon visible?", ia)
+        step("VERIFY: Check 'alpha/db_main' in GUI — lock icon visible?", ia)
         print("  Visually confirm the lock icon next to 'db_main'")
 
     def test_query_no_key_rejected(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Query 'db_main' without X-Project-Key (expect 401)", ia)
+        step("Query 'alpha/db_main' without X-Project-Key (expect 401)", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -375,7 +411,7 @@ class TestPassword:
 
     def test_query_wrong_key_rejected(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Query 'db_main' with wrong password (expect 401)", ia)
+        step("Query 'alpha/db_main' with wrong password (expect 401)", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -387,7 +423,7 @@ class TestPassword:
 
     def test_query_correct_key(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Query 'db_main' with correct password", ia)
+        step("Query 'alpha/db_main' with correct password", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -402,7 +438,7 @@ class TestPassword:
 
     def test_open_db_no_password(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Query 'analytics' (no password set, open access)", ia)
+        step("Query 'alpha/analytics' (no password set, open access)", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/analytics/query",
@@ -421,7 +457,7 @@ class TestPassword:
 class TestWriteProtection:
     def test_enable_write_protection(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Enable write protection for 'analytics'", ia)
+        step("Enable write protection for 'alpha/analytics'", ia)
 
         resp = client.put(
             "/admin/projects/alpha/databases/analytics/write-protection",
@@ -434,7 +470,7 @@ class TestWriteProtection:
 
     def test_write_blocked_while_protected(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Write to 'analytics' while protected (expect 403)", ia)
+        step("Write to 'alpha/analytics' while protected (expect 403)", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/analytics/write",
@@ -446,7 +482,7 @@ class TestWriteProtection:
 
     def test_read_allowed_while_protected(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Read from 'analytics' while protected (expect 200)", ia)
+        step("Read from 'alpha/analytics' while protected (expect 200)", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/analytics/query",
@@ -458,7 +494,7 @@ class TestWriteProtection:
 
     def test_disable_write_protection(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Disable write protection for 'analytics'", ia)
+        step("Disable write protection for 'alpha/analytics'", ia)
 
         resp = client.put(
             "/admin/projects/alpha/databases/analytics/write-protection",
@@ -476,7 +512,7 @@ class TestWriteProtection:
 class TestSQL:
     def test_create_table(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Create table 'employees' with 3 rows", ia)
+        step("Create table 'employees' with 3 rows in 'alpha/db_main'", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/write",
@@ -498,7 +534,7 @@ class TestSQL:
 
     def test_verify_table_gui(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("VERIFY: Check in Browse view — 'employees' table with 3 rows visible?", ia)
+        step("VERIFY: Check in Browse view — 'employees' table with 3 rows in 'alpha/db_main'?", ia)
 
         resp = client.get(
             "/db/projects/alpha/databases/db_main/tables",
@@ -510,7 +546,7 @@ class TestSQL:
 
     def test_select_all(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("SELECT * FROM employees", ia)
+        step("SELECT * FROM employees in 'alpha/db_main'", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -524,7 +560,7 @@ class TestSQL:
 
     def test_filtered_query(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("SELECT Engineering employees only", ia)
+        step("SELECT Engineering employees only in 'alpha/db_main'", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -542,7 +578,7 @@ class TestSQL:
 
     def test_create_view(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Create view 'high_earners', then SELECT from it", ia)
+        step("Create view 'high_earners', then SELECT from it in 'alpha/db_main'", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/write",
@@ -566,7 +602,7 @@ class TestSQL:
 
     def test_invalid_sql(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("Run invalid SQL (expect error)", ia)
+        step("Run invalid SQL in 'alpha/db_main' (expect error)", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -584,7 +620,14 @@ class TestSQL:
 class TestCSV:
     def test_import_csv(self, client, csv_file, request):
         ia = request.config.getoption("--interactive")
-        step(f"Import CSV into 'imported_data' (file: {csv_file})", ia)
+        step("Enable external access for 'alpha/db_main' (required for file import/export)", ia)
+        resp = client.put(
+            "/admin/projects/alpha/databases/db_main/external-access",
+            json={"enabled": True},
+            headers=_auth(),
+        )
+        assert resp.status_code == 200
+        step(f"Import CSV into 'imported_data' in 'alpha/db_main' (file: {csv_file})", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/import/imported_data",
@@ -597,7 +640,7 @@ class TestCSV:
 
     def test_verify_import_gui(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("VERIFY: Check in Browse view — 'imported_data' table with 3 rows?", ia)
+        step("VERIFY: Check in Browse view — 'imported_data' table with 3 rows in 'alpha/db_main'?", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -610,11 +653,11 @@ class TestCSV:
         for r in data["rows"]:
             print(f"  {r}")
 
-    def test_export_csv(self, client, csv_file, tmp_path, request):
+    def test_export_csv(self, client, csv_file, allowed_tmp, request):
         ia = request.config.getoption("--interactive")
-        step("Export 'imported_data' to CSV file", ia)
+        step("Export 'imported_data' from 'alpha/db_main' to CSV file", ia)
 
-        export_path = tmp_path / "exported.csv"
+        export_path = allowed_tmp / "exported.csv"
         resp = client.get(
             "/db/projects/alpha/databases/db_main/export/imported_data",
             params={"path": str(export_path)},
@@ -629,13 +672,14 @@ class TestCSV:
         for r in rows:
             print(f"  {r}")
 
-    def test_import_nonexistent_file(self, client, request):
+    def test_import_nonexistent_file(self, client, allowed_tmp, request):
         ia = request.config.getoption("--interactive")
-        step("Import from missing file (expect error)", ia)
+        step("Import missing file into 'alpha/db_main' (expect error)", ia)
 
+        missing = allowed_tmp / "no_such_file.csv"
         resp = client.post(
             "/db/projects/alpha/databases/db_main/import/x",
-            params={"path": "/no/such/file.csv"},
+            params={"path": str(missing)},
             headers=_k("alpha", "dbpass123"),
         )
         assert resp.json()["success"] is False
@@ -649,7 +693,7 @@ class TestCSV:
 class TestParquet:
     def test_import_parquet(self, client, parquet_file, request):
         ia = request.config.getoption("--interactive")
-        step(f"Import Parquet into 'imported_parquet' (file: {parquet_file})", ia)
+        step(f"Import Parquet into 'imported_parquet' in 'alpha/db_main' (file: {parquet_file})", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/import/imported_parquet",
@@ -662,7 +706,7 @@ class TestParquet:
 
     def test_verify_parquet_import(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("VERIFY: Check 'imported_parquet' table has 3 rows?", ia)
+        step("VERIFY: Check 'imported_parquet' table has 3 rows in 'alpha/db_main'?", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -675,11 +719,11 @@ class TestParquet:
         for r in data["rows"]:
             print(f"  {r}")
 
-    def test_export_parquet(self, client, tmp_path, request):
+    def test_export_parquet(self, client, allowed_tmp, request):
         ia = request.config.getoption("--interactive")
-        step("Export 'imported_parquet' to Parquet file", ia)
+        step("Export 'imported_parquet' from 'alpha/db_main' to Parquet file", ia)
 
-        export_path = tmp_path / "exported.parquet"
+        export_path = allowed_tmp / "exported.parquet"
         resp = client.get(
             "/db/projects/alpha/databases/db_main/export/imported_parquet",
             params={
@@ -696,13 +740,14 @@ class TestParquet:
         for r in result:
             print(f"  {r}")
 
-    def test_import_nonexistent_parquet(self, client, request):
+    def test_import_nonexistent_parquet(self, client, allowed_tmp, request):
         ia = request.config.getoption("--interactive")
-        step("Import missing .parquet file (expect error)", ia)
+        step("Import missing .parquet file into 'alpha/db_main' (expect error)", ia)
 
+        missing = allowed_tmp / "no_such_file.parquet"
         resp = client.post(
             "/db/projects/alpha/databases/db_main/import/x",
-            params={"path": "/no/such/file.parquet"},
+            params={"path": str(missing)},
             headers=_k("alpha", "dbpass123"),
         )
         assert resp.json()["success"] is False
@@ -716,7 +761,7 @@ class TestParquet:
 class TestJSON:
     def test_import_json(self, client, json_file, request):
         ia = request.config.getoption("--interactive")
-        step(f"Import JSON into 'imported_json' (file: {json_file})", ia)
+        step(f"Import JSON into 'imported_json' in 'alpha/db_main' (file: {json_file})", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/import/imported_json",
@@ -729,7 +774,7 @@ class TestJSON:
 
     def test_verify_json_import(self, client, request):
         ia = request.config.getoption("--interactive")
-        step("VERIFY: Check 'imported_json' table has 3 rows?", ia)
+        step("VERIFY: Check 'imported_json' table has 3 rows in 'alpha/db_main'?", ia)
 
         resp = client.post(
             "/db/projects/alpha/databases/db_main/query",
@@ -742,11 +787,11 @@ class TestJSON:
         for r in data["rows"]:
             print(f"  {r}")
 
-    def test_export_json(self, client, tmp_path, request):
+    def test_export_json(self, client, allowed_tmp, request):
         ia = request.config.getoption("--interactive")
-        step("Export 'imported_json' to JSON file", ia)
+        step("Export 'imported_json' from 'alpha/db_main' to JSON file", ia)
 
-        export_path = tmp_path / "exported.json"
+        export_path = allowed_tmp / "exported.json"
         resp = client.get(
             "/db/projects/alpha/databases/db_main/export/imported_json",
             params={"path": str(export_path), "format": "json"},
@@ -761,13 +806,14 @@ class TestJSON:
         for r in data:
             print(f"  {r}")
 
-    def test_import_nonexistent_json(self, client, request):
+    def test_import_nonexistent_json(self, client, allowed_tmp, request):
         ia = request.config.getoption("--interactive")
-        step("Import missing .json file (expect error)", ia)
+        step("Import missing .json file into 'alpha/db_main' (expect error)", ia)
 
+        missing = allowed_tmp / "no_such_file.json"
         resp = client.post(
             "/db/projects/alpha/databases/db_main/import/x",
-            params={"path": "/no/such/file.json"},
+            params={"path": str(missing)},
             headers=_k("alpha", "dbpass123"),
         )
         assert resp.json()["success"] is False

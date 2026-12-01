@@ -329,7 +329,11 @@ def register():
                         table_name_input.value = ""
                         update_tables()
                     else:
-                        ui.label(result.get("error", "Import failed")).style("color: #f64337")
+                        if result.get("error_code") == "external_access_blocked":
+                            ui.notification(_("external_access_hint"), type="negative", timeout=None, close_button=True)
+                            ui.label(_("external_access_hint")).style("color: #f64337")
+                        else:
+                            ui.label(result.get("error", "Import failed")).style("color: #f64337")
 
             ui.button(
                 _("execute_import"), on_click=execute_import
@@ -456,7 +460,11 @@ def register():
                     if result.get("success"):
                         ui.label(_("export_success").format(fmt.upper())).style("color: #66BB6A")
                     else:
-                        ui.label(result.get("error", "Export failed")).style("color: #f64337")
+                        if result.get("error_code") == "external_access_blocked":
+                            ui.notification(_("external_access_hint"), type="negative", timeout=None, close_button=True)
+                            ui.label(_("external_access_hint")).style("color: #f64337")
+                        else:
+                            ui.label(result.get("error", "Export failed")).style("color: #f64337")
 
             ui.button(
                 _("execute_export"), on_click=execute_export

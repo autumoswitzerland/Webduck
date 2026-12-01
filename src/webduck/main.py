@@ -293,7 +293,7 @@ def setup_app(cfg: WebDuckConfig) -> FastAPI:
 
     # --- REST API routers ---
     admin_api.set_dependencies(_auth, _storage)
-    db_api.set_dependencies(_storage)
+    db_api.set_dependencies(_storage, cfg.server.import_export_root)
     app.include_router(admin_api.router)
     app.include_router(db_api.router)
 
@@ -383,7 +383,7 @@ def main():
 
     from webduck.config import save_config
 
-    @click.group()
+    @click.group(epilog="Run 'webduck COMMAND --help' for more information on a command.")
     @click.version_option()
     def cli():
         """WebDuck - A DuckDB server with REST API and Web UI."""
@@ -462,7 +462,7 @@ def main():
     # -----------------------------------------------------------------
     @cli.group()
     def user():
-        """Manage WebDuck admin users (no roles concept)."""
+        """Manage WebDuck admin users (subcommands: add, list, delete)."""
 
     @user.command("add")
     @click.argument("username")

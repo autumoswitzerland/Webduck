@@ -184,6 +184,18 @@ msgstr "Schreibschutz aufgehoben. Die Datenbank ist wieder beschreibbar."
 msgid "write_protection_hint"
 msgstr "Die Datenbank ist schreibgeschützt (nur lesen). Schreiboperationen sind blockiert."
 
+msgid "external_access"
+msgstr "Externer Zugriffsschutz"
+
+msgid "external_access_on"
+msgstr "Externer Zugriff aktiviert. Dateioperationen sind erlaubt."
+
+msgid "external_access_off"
+msgstr "Externer Zugriff deaktiviert. Dateioperationen sind blockiert."
+
+msgid "external_access_hint"
+msgstr "Der externe Dateizugriff ist für diese Datenbank deaktiviert. Dateioperationen wie COPY, read_csv_auto(), read_parquet(), read_json_auto(), read_text() und ATTACH sind blockiert."
+
 # SQL Editor
 msgid "sql_editor"
 msgstr "SQL Abfragen"

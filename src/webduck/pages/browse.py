@@ -806,14 +806,16 @@ def register():
                                                     )
                                                     dlg.close()
                                                 else:
-                                                    # Note: DuckDB may report constraint errors when updating tables
-                                                    # with foreign-key relationships.
-                                                    error = str(r.get("error", "Update failed"))
-
-                                                    if "Constraint Error" in error:
-                                                        err_msg = _("duckdb_fk_note") + " " + error
+                                                    if r.get("error_code") == "external_access_blocked":
+                                                        err_msg = _("external_access_hint")
                                                     else:
-                                                        err_msg = error
+                                                        # Note: DuckDB may report constraint errors when updating tables
+                                                        # with foreign-key relationships.
+                                                        error = str(r.get("error", "Update failed"))
+                                                        if "Constraint Error" in error:
+                                                            err_msg = _("duckdb_fk_note") + " " + error
+                                                        else:
+                                                            err_msg = error
 
                                                     ui.notification(
                                                         err_msg,

@@ -137,3 +137,42 @@ class TestProjectAuth:
         assert project_auth.remove_database_config_entry("proj", "db1") is True
         assert project_auth.is_database_write_protected("proj", "db1") is False
         assert project_auth.has_database_password("proj", "db1") is False
+
+    def test_external_access_roundtrip(self, project_auth, tmp_data):
+        (tmp_data / "proj").mkdir()
+        assert project_auth.set_database_external_access("proj", "db1", False) is True
+        assert project_auth.is_database_external_access_enabled("proj", "db1") is False
+        assert project_auth.set_database_external_access("proj", "db1", True) is True
+        assert project_auth.is_database_external_access_enabled("proj", "db1") is True
+
+    def test_external_access_legacy_missing_key_defaults_enabled(self, project_auth, tmp_data):
+        """Existing databases without setting keep previous behavior (enabled)."""
+        proj = tmp_data / "proj"
+        proj.mkdir()
+        # Simulate pre-existing database and config without external_access.
+        (proj / "db1.duckdb").write_text("")
+        (proj / ".project.json").write_text('{"databases": {"db1": {"write_protected": false}}}')
+        assert project_auth.is_database_external_access_enabled("proj", "db1") is True
+
+    def test_external_access_newly_discovered_db_defaults_disabled(self, project_auth, tmp_data):
+        """Newly appearing database files default to locked after migration."""
+        proj = tmp_data / "proj"
+        proj.mkdir()
+        (proj / "old.duckdb").write_text("")
+        (proj / ".project.json").write_text('{"databases": {"old": {"write_protected": false}}}')
+        # Trigger migration through legacy DB.
+        assert project_auth.is_database_external_access_enabled("proj", "old") is True
+        # Newly appearing DB file, no explicit setting.
+        (proj / "new.duckdb").write_text("")
+        assert project_auth.is_database_external_access_enabled("proj", "new") is False
+
+    def test_external_access_persists_and_independent_of_write_protection(self, project_auth, tmp_data):
+        (tmp_data / "proj").mkdir()
+        project_auth.set_database_write_protected("proj", "db1", True)
+        project_auth.set_database_external_access("proj", "db1", False)
+        from webduck.auth.manager import ProjectAuth
+        auth2 = ProjectAuth(tmp_data)
+        assert auth2.is_database_write_protected("proj", "db1") is True
+        assert auth2.is_database_external_access_enabled("proj", "db1") is False
+        auth2.set_database_write_protected("proj", "db1", False)
+        assert auth2.is_database_external_access_enabled("proj", "db1") is False

@@ -141,6 +141,16 @@ class WriteProtectionRequest(BaseModel):
     protected: bool
 
 
+class ExternalAccessRequest(BaseModel):
+    """Request to set whether external file/URL access is allowed for a database.
+
+    External access is independent of write protection: write protection
+    controls *what* data changes are allowed, while external access controls
+    whether DuckDB may access files or URLs outside the database file.
+    """
+    enabled: bool
+
+
 # --- Endpoints ---
 
 @router.post("/login", response_model=LoginResponse)
@@ -375,6 +385,35 @@ async def set_database_write_protection(
 
     state = "enabled" if req.protected else "disabled"
     return {"success": True, "message": f"Write protection {state} for '{database}'"}
+
+
+@router.put("/projects/{project}/databases/{database}/external-access")
+async def set_database_external_access(
+    project: str,
+    database: str,
+    req: ExternalAccessRequest,
+    username: str = Depends(verify_admin),
+) -> dict:
+    """Enable or disable external file/URL access for a database.
+
+    When disabled, DuckDB blocks file operations such as COPY, read_*_auto,
+    read_text, and ATTACH. This is independent of write protection.
+    """
+    from webduck.auth.manager import ProjectAuth
+
+    project_auth = ProjectAuth(storage_engine.data_dir)
+
+    if not await asyncio.to_thread(
+        project_auth.set_database_external_access, project, database, req.enabled
+    ):
+        log_error(
+            f"set_database_external_access: Failed to set external access "
+            f"for '{database}' in '{project}'"
+        )
+        raise HTTPException(status_code=500, detail="Failed to set external access")
+
+    state = "enabled" if req.enabled else "disabled"
+    return {"success": True, "message": f"External access {state} for '{database}'"}
 
 
 @router.get("/users")

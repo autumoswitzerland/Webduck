@@ -48,13 +48,47 @@ router = APIRouter(prefix="/db", tags=["database"])
 # These will be set by the main app
 storage_engine: StorageEngine | None = None
 project_auth: ProjectAuth | None = None
+import_export_root: Path | None = None
 
 
-def set_dependencies(storage: StorageEngine) -> None:
+def _resolve_import_export_root(storage: StorageEngine, root: str | Path | None) -> Path:
+    """Resolve the allowed root for REST import/export server paths."""
+    if root is None or str(root).strip() == "":
+        return storage.data_dir.resolve()
+    return Path(root).resolve()
+
+
+def set_dependencies(storage: StorageEngine, import_export_root_path: str | Path | None = None) -> None:
     """Set dependencies for database endpoints."""
-    global storage_engine, project_auth
+    global storage_engine, project_auth, import_export_root
     storage_engine = storage
     project_auth = ProjectAuth(storage.data_dir)
+    import_export_root = _resolve_import_export_root(storage, import_export_root_path)
+
+
+def _validate_import_export_path(raw_path: str, root: Path | None) -> Path:
+    """Validate a caller-supplied REST import/export server path.
+
+    The path must resolve inside the configured import/export root. This
+    prevents arbitrary server filesystem access through REST endpoints.
+    """
+    if root is None:
+        raise HTTPException(status_code=500, detail="Import/export root not configured")
+    try:
+        resolved = Path(raw_path).resolve()
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid path: {exc}") from exc
+    try:
+        resolved.relative_to(root)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                f"Path is outside the allowed import/export root: {root}. "
+                "Configure server.import_export_root if needed."
+            ),
+        ) from exc
+    return resolved
 
 
 # ---------------------------------------------------------------------------
@@ -142,6 +176,7 @@ class QueryResponse(BaseModel):
     rows: list[list] = []
     row_count: int = 0
     error: str = ""
+    error_code: str = ""
 
 
 # --- Endpoints ---
@@ -194,6 +229,11 @@ async def execute_query(
     )
     log_query(project, database, req.sql, result["success"],
               row_count=result.get("row_count", 0), error=result.get("error", ""))
+    if result.get("error_code") == "external_access_blocked":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=result.get("error", "External file access is disabled for this database."),
+        )
     if not result["success"]:
         log_error(f"Query failed [{project}/{database}]: {result.get('error', 'unknown')}")
     return QueryResponse(**result)
@@ -248,6 +288,11 @@ async def execute_write(
     )
     log_query(project, database, req.sql, result["success"],
               row_count=result.get("row_count", 0), error=result.get("error", ""))
+    if result.get("error_code") == "external_access_blocked":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=result.get("error", "External file access is disabled for this database."),
+        )
     if not result["success"]:
         log_error(f"Write failed [{project}/{database}]: {result.get('error', 'unknown')}")
     return QueryResponse(**result)
@@ -347,12 +392,17 @@ async def import_file(
             detail="Write access denied",
         )
 
+    safe_path = _validate_import_export_path(path, import_export_root)
     storage_engine.record_db_access()
-    # Path is wrapped in a Path object by the engine for safe resolution.
-    # DuckDB's read functions handle the actual file I/O.
+    # Path has been validated to stay within the configured import/export root.
     result = await asyncio.to_thread(
-        storage_engine.import_data, project, database, table_name, Path(path), fmt=format
+        storage_engine.import_data, project, database, table_name, safe_path, fmt=format
     )
+    if result.get("error_code") == "external_access_blocked":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=result.get("error", "External file access is disabled for this database."),
+        )
     if not result.get("success"):
         log_error(f"Import failed [{project}/{database}]: {result.get('error', 'unknown')}")
     return result
@@ -408,10 +458,16 @@ async def export_file(
             detail="Write access denied",
         )
 
+    safe_path = _validate_import_export_path(path, import_export_root)
     storage_engine.record_db_access()
     result = await asyncio.to_thread(
-        storage_engine.export_data, project, database, table_name, Path(path), fmt=format
+        storage_engine.export_data, project, database, table_name, safe_path, fmt=format
     )
+    if result.get("error_code") == "external_access_blocked":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=result.get("error", "External file access is disabled for this database."),
+        )
     if not result.get("success"):
         log_error(f"Export failed [{project}/{database}]: {result.get('error', 'unknown')}")
     return result

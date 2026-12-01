@@ -765,6 +765,51 @@ def register():
                                             _("write_protection")
                                         ).props("tooltip-position=top")
 
+                                        _external_access_enabled = _pa.is_database_external_access_enabled(
+                                            project, db_name
+                                        )
+
+                                        async def toggle_external_access(
+                                            p=project, d=db_name
+                                        ):
+                                            if not require_user():
+                                                return
+                                            pa = (
+                                                ctx.project_auth
+                                                or ProjectAuth(
+                                                    ctx.storage.data_dir
+                                                )
+                                            )
+                                            new_state = (
+                                                not pa.is_database_external_access_enabled(
+                                                    p, d
+                                                )
+                                            )
+                                            if pa.set_database_external_access(
+                                                p, d, new_state
+                                            ):
+                                                nicegui_app.storage.user["flash"] = _(
+                                                    "external_access_on"
+                                                    if new_state
+                                                    else "external_access_off"
+                                                )
+                                                ui.navigate.reload()
+                                            else:
+                                                ui.notify(
+                                                    _("error"),
+                                                    type="negative",
+                                                )
+
+                                        ui.button(
+                                            on_click=toggle_external_access,
+                                        ).props(
+                                            'icon="public_off" flat dense'
+                                        ).classes(
+                                            "" if _external_access_enabled else "wd-icon-amber"
+                                        ).style("color: #888;").tooltip(
+                                            _("external_access")
+                                        ).props("tooltip-position=top")
+
                                         # Database delete with confirmation dialog.
                                         async def delete_db(
                                             p=project, d=db_name

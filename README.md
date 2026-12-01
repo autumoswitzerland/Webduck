@@ -7,7 +7,7 @@
   a ready-to-use administration interface for DuckDB databases and data analytics
   — out of the box, just like the database admin tools that come with any hosting package.
 
-  <img src="https://img.shields.io/badge/version-2.0.0-FFD54F">
+  <img src="https://img.shields.io/badge/version-2.1.0-FFD54F">
   <img src="https://img.shields.io/badge/license-AGPLv3-orange">
   <img src="https://img.shields.io/badge/python-3.11+-blue">
 
@@ -16,6 +16,26 @@
   <a href="https://github.com/autumoswitzerland/Webduck/issues">Issues</a> · 
   <a href="https://github.com/autumoswitzerland/Webduck/blob/master/LICENSE">License</a>
 </div>
+
+## Table of Contents
+
+- [Features](#features)
+- [Web UI](#web-ui)
+- [Installation](#installation)
+- [DuckDB 2.0 compatibility](#duckdb-20-compatibility)
+- [Quick Start](#quick-start)
+- [CLI Commands](#cli-commands)
+- [Configuration](#configuration)
+- [Web UI Pages](#web-ui-pages)
+- [REST API Reference](#rest-api-reference)
+- [Docker](#docker)
+- [Architecture](#architecture)
+- [Database External Access Lock](#database-external-access-lock)
+- [Reverse Proxy & HTTPS](#reverse-proxy--https)
+- [Development](#development)
+- [Donate](#donate)
+- [License](#license)
+- [Migration Guide](MIGRATION.md)
 
 ## Features
 
@@ -26,6 +46,7 @@
 - **Trash** — soft-delete projects/databases with restore, permanent delete per entry, empty trash
 - **JWT authentication** for admin API, optional project-key auth for database access
 - **Per-database write protection** — lock a database to read-only, independent of passwords: passwords control *who* may access, write protection controls *what* may be done to the data. It protects the data only — compacting, deleting and managing passwords in the web UI keep working at any time
+- **Per-database external access lock** — disable DuckDB external file/URL access per database (`enable_external_access=false`), independent of write protection. New and newly discovered databases are locked by default; existing databases without an explicit setting keep their previous behavior. When locked, file operations such as `COPY`, `read_csv_auto()`, `read_parquet()`, `read_json_auto()`, and `ATTACH` are blocked with a clear message
 - **bcrypt password hashing** (never plaintext)
 - **SQL editor** — multi-statement support with sequential execution, query history (Alt+Up/Alt+Down, Alt+Enter)
 - **SQL upload** — execute multi-statement SQL scripts from files
@@ -80,6 +101,8 @@ WebDuck 2.0 requires DuckDB 2.0 LTS (`duckdb>=2.0,<2.1`).
 - **Existing databases stay readable.** DuckDB 2.0 opens DuckDB 1.x files without conversion and preserves their storage version when writing to them. Those files therefore remain readable by WebDuck 1.5.x.
 - **New files use storage version 69.** Databases created by WebDuck 2.0 use DuckDB 2.0's default storage format. **Compacting** a database also rebuilds the file, so compacting an older database upgrades it to the 2.0 format; after that it can no longer be opened by WebDuck 1.5.x.
 - **Linux x86_64 needs AVX2.** Official DuckDB 2.0 wheels for Linux x86_64 are built with AVX2 instructions. Docker inherits the host CPU, so an AVX1-only host cannot run WebDuck 2.0. Use the WebDuck 1.5.x line there. macOS x86_64 and arm64 are not affected.
+
+For version upgrade notes, see [MIGRATION.md](MIGRATION.md).
 
 ## Quick Start
 
@@ -147,6 +170,7 @@ server:
   host: 0.0.0.0
   port: 8998
   max_upload_mb: 256
+  import_export_root: ""   # empty = data_dir; allowed root for REST server-path import/export
 ```
 
 > **Security note:** Before deploying WebDuck in production, replace
@@ -161,7 +185,7 @@ server:
 |------|-----|-------------|
 | Login | `/ui/login` | Admin login with language selection |
 | Dashboard | `/ui/dashboard` | Server status, live traffic monitor (queries/min, active sessions), storage overview |
-| Projects | `/ui/projects` | Create/delete projects, manage databases, set passwords, write protection, drag & drop reorder, database sizes + compression hint |
+| Projects | `/ui/projects` | Create/delete projects, manage databases, set passwords, write protection, external access lock, drag & drop reorder, database sizes + compression hint |
 | Queries | `/ui/query` | SQL editor (multi-statement) + SQL file upload, query history (Alt+Up/Alt+Down) |
 | Browse | `/ui/browse` | Tree navigation, table/view browsing with infinite scroll, cell editing |
 | Import/Export | `/ui/import` | CSV, Parquet and JSON import (drag & drop) and export (browser download) |
@@ -187,6 +211,7 @@ placeholder before going to production (see the security note above).
 | `DELETE` | `/admin/projects/{project}/databases/{db}` | Delete database |
 | `PUT` | `/admin/projects/{project}/databases/{db}/password` | Set database password |
 | `PUT` | `/admin/projects/{project}/databases/{db}/write-protection` | Enable/disable write protection (read-only) |
+| `PUT` | `/admin/projects/{project}/databases/{db}/external-access` | Enable/disable DuckDB external file/URL access |
 | `GET` | `/admin/users` | List admin users |
 | `POST` | `/admin/users` | Create admin user |
 | `DELETE` | `/admin/users/{username}` | Delete admin user |
@@ -205,6 +230,8 @@ Databases without a password set are publicly accessible.
 | `GET` | `/db/projects/{project}/databases/{db}/tables` | List tables + columns |
 | `POST` | `/db/projects/{project}/databases/{db}/import/{tbl}` | Import CSV/Parquet/JSON |
 | `GET` | `/db/projects/{project}/databases/{db}/export/{tbl}` | Export table to CSV/Parquet/JSON |
+
+> **REST import/export paths:** Caller-supplied server paths for REST import/export must resolve inside `server.import_export_root`. If `server.import_export_root` is empty (default), the allowed root is `data_dir`. This does not affect the Web UI, which uses managed upload/download temp files.
 
 ### Example: Login + Query
 
@@ -274,9 +301,123 @@ FastAPI ──┬── /admin/*   (JWT auth)    → Project/DB management
 - **Reserved name:** `trash` is reserved for the soft-delete trash directory — a project directory named `trash` is not listed as a project
 - **Auth:** Admin passwords in `data/.users.json` (bcrypt), DB passwords in `data/<project>/.project.json`
 - **Write protection:** Per-database read-only flag in `data/<project>/.project.json`; a protected database is always opened read-only by the engine
+- **External access lock:** Per-database `external_access` flag in `data/<project>/.project.json`; DuckDB `enable_external_access` is set per connection. New DBs default to locked, legacy DBs keep prior behavior, newly discovered DB files default to locked
 - **User preferences:** Stored in `data/.user_preferences.json`
 - **Logging:** Rotated log files in `log/` (configurable), independent console logging
 - **Concurrency:** Per-file reader-writer locks — parallel reads, exclusive writes (DuckDB single-writer model)
+
+## Database External Access Lock
+
+WebDuck 2.1.0 adds a per-database lock for DuckDB external file/URL access.
+The lock is controlled by `enable_external_access` on DuckDB connections and is
+configured per database in `data/<project>/.project.json`:
+
+```json
+{
+  "databases": {
+    "mydb": {
+      "write_protected": false,
+      "external_access": false
+    }
+  }
+}
+```
+
+### Behavior
+
+- **Independent of write protection:** `external_access` only controls DuckDB
+  external file/URL access. `write_protected` only controls data writes. Both
+  settings can be combined.
+- **New databases:** Databases created by WebDuck default to
+  `external_access=false` (locked).
+- **Existing databases (legacy):** If a database existed before 2.1.0 and has
+  no explicit `external_access` setting, WebDuck keeps the previous behavior on
+  first 2.1.0 access by migrating it to `external_access=true`. The project is
+  marked with `_external_access_migrated` in `.project.json`.
+- **Newly discovered database files:** If a `.duckdb` file appears in a project
+  directory after migration and has no explicit setting, WebDuck treats it as
+  locked (`external_access=false`) until an admin explicitly enables it.
+
+### What is blocked when locked
+
+When external access is locked, DuckDB operations that access external
+files/URLs are blocked, including for example:
+
+- `COPY ... TO/FROM ...`
+- `read_csv_auto(...)`, `read_csv(...)`
+- `read_parquet(...)`
+- `read_json_auto(...)`, `read_json(...)`
+- `read_text(...)`
+- `ATTACH ...`
+
+When the protection is active (amber in the GUI, `external_access=false`), the
+database remains usable for normal SQL on tables *inside* the DuckDB file
+(for example `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `CREATE TABLE`). Only
+operations that make DuckDB access files or URLs **outside** the database are
+blocked.
+
+**GUI restrictions when protection is active:**
+
+- **Import/Export page:** File-based CSV, Parquet, and JSON import/export is
+  blocked. The GUI shows a clear error/notification.
+- **SQL editor / Query page:** SQL containing external file/URL functions such
+  as `COPY ... TO/FROM`, `read_csv_auto()`, `read_parquet()`,
+  `read_json_auto()`, `read_text()`, or `ATTACH` is blocked. Normal SQL on
+  tables inside the database still works.
+- **SQL upload:** SQL scripts that contain such external file operations are
+  blocked in the same way.
+
+**Not restricted by this protection:** Normal browsing/querying/editing of data
+inside the database, and management/maintenance functions such as compaction,
+write protection toggle, external access toggle, and project/database
+management. Write protection remains independent.
+
+**REST API behavior when protection is active:**
+
+- **SQL endpoints:** `POST /db/projects/{project}/databases/{db}/query` and
+  `POST /db/projects/{project}/databases/{db}/write` return HTTP `403` with
+  `error_code="external_access_blocked"` when the executed SQL contains
+  external file/URL functions such as `COPY ... TO/FROM`, `read_csv_auto()`,
+  `read_parquet()`, `read_json_auto()`, `read_text()`, or `ATTACH`.
+- **Import/export endpoints:** File-based CSV, Parquet, and JSON import/export
+  is blocked:
+  - `POST /db/projects/{project}/databases/{db}/import/{table_name}?path=...&format=...`
+  - `GET /db/projects/{project}/databases/{db}/export/{table_name}?path=...&format=...`
+
+  These calls also return HTTP `403`. To run file-based import/export, enable
+  external access for the affected database first.
+
+There is no bypass through the Web UI or REST API.
+
+### Errors
+
+- **Web UI:** Shows a clear notification/message that external file access is
+  disabled for the database.
+- **REST API:** Returns HTTP `403` with a clean JSON error detail. Query
+  responses also include `error_code="external_access_blocked"`.
+
+### Maintenance
+
+Internal maintenance operations continue to work when external access is locked.
+In particular, database compaction remains available.
+
+### REST import/export server paths
+
+For REST endpoints that accept caller-supplied server paths (`import`/`export`
+with `path=...`), WebDuck validates the resolved path against
+`server.import_export_root`:
+
+```yaml
+server:
+  import_export_root: ""   # empty = data_dir
+```
+
+- Empty/default: only paths inside `data_dir` are allowed.
+- Set to an absolute path: only paths inside that directory are allowed.
+- Paths outside the allowed root are rejected with HTTP `403`.
+
+This validation applies to caller-supplied REST server paths. It does not block
+the normal Web UI upload/download flow, which uses managed temporary files.
 
 ## Reverse Proxy & HTTPS
 

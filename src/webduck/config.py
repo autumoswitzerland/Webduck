@@ -64,12 +64,16 @@ class ServerConfig(BaseModel):
                   Created automatically on startup if it doesn't exist.
         max_upload_mb: Maximum allowed upload size in megabytes.  Keeps
                        accidental large uploads from consuming memory.
+        import_export_root: Allowed root directory for REST import/export
+            server paths.  Caller-supplied paths must resolve inside this
+            directory.  Empty means ``data_dir``.
     """
 
     host: str = "0.0.0.0"
     port: int = 8998
     data_dir: Path = Path("data")
     max_upload_mb: int = 256
+    import_export_root: str = ""
 
 
 class AuthConfig(BaseModel):

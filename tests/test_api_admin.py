@@ -200,6 +200,43 @@ class TestWriteProtection:
         assert resp.status_code in (401, 403)
 
 
+class TestExternalAccess:
+    def _auth_header(self, token):
+        return {"Authorization": f"Bearer {token}"}
+
+    def _create_db(self, client, token, name="db1"):
+        h = self._auth_header(token)
+        client.post("/admin/projects", json={"name": "p"}, headers=h)
+        client.post("/admin/projects/p/databases", json={"name": name}, headers=h)
+
+    def test_set_external_access(self, fastapi_client, auth_token):
+        h = self._auth_header(auth_token)
+        self._create_db(fastapi_client, auth_token)
+        resp = fastapi_client.put(
+            "/admin/projects/p/databases/db1/external-access",
+            json={"enabled": False},
+            headers=h,
+        )
+        assert resp.status_code == 200
+        assert resp.json()["success"] is True
+        assert "disabled" in resp.json()["message"]
+
+        resp = fastapi_client.put(
+            "/admin/projects/p/databases/db1/external-access",
+            json={"enabled": True},
+            headers=h,
+        )
+        assert resp.status_code == 200
+        assert "enabled" in resp.json()["message"]
+
+    def test_external_access_requires_auth(self, fastapi_client):
+        resp = fastapi_client.put(
+            "/admin/projects/p/databases/db1/external-access",
+            json={"enabled": False},
+        )
+        assert resp.status_code in (401, 403)
+
+
 class TestUsers:
     def _auth_header(self, token):
         return {"Authorization": f"Bearer {token}"}

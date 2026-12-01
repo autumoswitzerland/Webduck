@@ -8,7 +8,7 @@ rootdir: /Users/Mike/Development/git-ext/WebDuck
 configfile: pyproject.toml
 plugins: anyio-4.16.0, asyncio-1.5.0
 asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 229 items
+collected 247 items
 
 tests/test_api_admin.py   PASS  test_login_success
 .  PASS  test_login_wrong_password
@@ -26,12 +26,14 @@ tests/test_api_admin.py   PASS  test_login_success
 .  PASS  test_enable_write_protection
 .  PASS  test_disable_write_protection
 .  PASS  test_write_protection_requires_auth
+.  PASS  test_set_external_access
+.  PASS  test_external_access_requires_auth
 .  PASS  test_list_users
 .  PASS  test_create_user
 .  PASS  test_delete_user
 .  PASS  test_delete_user_removes_query_history
 .  PASS  test_cannot_delete_self
-.                            [  9%]
+.                          [  9%]
 tests/test_api_db.py   PASS  test_select
 .  PASS  test_invalid_sql
 .  PASS  test_query_nonexistent_db
@@ -48,7 +50,11 @@ tests/test_api_db.py   PASS  test_select
 .  PASS  test_db_accesses_count_traffic
 .  PASS  test_metadata_endpoints_not_counted
 .  PASS  test_unauthorized_access_not_counted
-.                                    [ 16%]
+.  PASS  test_query_file_op_blocked
+.  PASS  test_import_blocked_when_external_access_disabled
+.  PASS  test_import_path_outside_root_rejected
+.  PASS  test_export_path_outside_root_rejected
+.                                [ 17%]
 tests/test_auth.py   PASS  test_create_and_verify_user
 .  PASS  test_create_duplicate_user
 .  PASS  test_verify_wrong_password
@@ -73,19 +79,73 @@ tests/test_auth.py   PASS  test_create_and_verify_user
 .  PASS  test_write_protection_persists
 .  PASS  test_remove_password_keeps_write_protection
 .  PASS  test_remove_database_config_entry_clears_write_protection
-.                              [ 26%]
+.  PASS  test_external_access_roundtrip
+.  PASS  test_external_access_legacy_missing_key_defaults_enabled
+.  PASS  test_external_access_newly_discovered_db_defaults_disabled
+.  PASS  test_external_access_persists_and_independent_of_write_protection
+.                          [ 28%]
 tests/test_config.py   PASS  test_default_config
 .  PASS  test_load_nonexistent_returns_defaults
 .  PASS  test_save_and_load_roundtrip
 .  PASS  test_save_config_serializes_path
-.                                                [ 28%]
+.                                                [ 30%]
 tests/test_dashboard_footer.py   PASS  test_footer_total_line_only_with_rows
 .  PASS  test_footer_trash_line_only_when_trash_present
 .  PASS  test_footer_both_lines_when_rows_and_trash
 .  PASS  test_footer_empty_when_no_rows_and_no_trash
-.                                      [ 30%]
-tests/test_full_api.py sssssssssssssssssssssssssssssssssssssssssssssssss [ 51%]
-s                                                                        [ 51%]
+.                                      [ 31%]
+tests/test_full_api.py   PASS  test_login
+.  PASS  test_login_wrong_password
+.  PASS  test_login_nonexistent
+.  PASS  test_admin_no_token
+.  PASS  test_create_projects
+.  PASS  test_verify_projects_gui
+.  PASS  test_reorder_projects
+.  PASS  test_verify_reorder_gui
+.  PASS  test_duplicate_project
+.  PASS  test_create_databases
+.  PASS  test_verify_databases_gui
+.  PASS  test_duplicate_database
+.  PASS  test_reserved_database_name
+.  PASS  test_set_password
+.  PASS  test_verify_lock_icon_gui
+.  PASS  test_query_no_key_rejected
+.  PASS  test_query_wrong_key_rejected
+.  PASS  test_query_correct_key
+.  PASS  test_open_db_no_password
+.  PASS  test_enable_write_protection
+.  PASS  test_write_blocked_while_protected
+.  PASS  test_read_allowed_while_protected
+.  PASS  test_disable_write_protection
+.  PASS  test_create_table
+.  PASS  test_verify_table_gui
+.  PASS  test_select_all
+.  PASS  test_filtered_query
+.  PASS  test_create_view
+.  PASS  test_invalid_sql
+.  PASS  test_import_csv
+.  PASS  test_verify_import_gui
+.  PASS  test_export_csv
+.  PASS  test_import_nonexistent_file
+.  PASS  test_import_parquet
+.  PASS  test_verify_parquet_import
+.  PASS  test_export_parquet
+.  PASS  test_import_nonexistent_parquet
+.  PASS  test_import_json
+.  PASS  test_verify_json_import
+.  PASS  test_export_json
+.  PASS  test_import_nonexistent_json
+.  PASS  test_list_projects_public
+.  PASS  test_list_databases_public
+.  PASS  test_delete_database
+.  PASS  test_verify_database_deleted_gui
+.  PASS  test_delete_project
+.  PASS  test_verify_project_deleted_gui
+.  PASS  test_delete_remaining
+.  PASS  test_health
+. [ 51%]
+  PASS  test_parallel_reads_over_http
+.                                                                        [ 52%]
 tests/test_logging.py   PASS  test_logging_disabled_by_default
 .  PASS  test_logging_enabled_creates_file
 .  PASS  test_log_query_does_nothing_when_disabled
@@ -115,7 +175,7 @@ tests/test_sql_upload.py   PASS  test_all_statements_succeed
 .  PASS  test_stop_on_first_error
 .  PASS  test_empty_sql_returns_empty
 .  PASS  test_whitespace_only_sql
-.                           [ 64%]
+.                           [ 63%]
 tests/test_storage.py   PASS  test_list_projects_empty
 .  PASS  test_create_and_list_databases
 .  PASS  test_create_duplicate_database
@@ -158,11 +218,20 @@ tests/test_storage.py   PASS  test_list_projects_empty
 .  PASS  test_compact_allowed_on_write_protected
 .  PASS  test_write_protected_blocks_import
 .  PASS  test_unprotected_import_still_works
-.  PASS  test_record_increments_series
+.  PASS  test_new_database_defaults_locked
+.  PASS  test_legacy_missing_setting_defaults_enabled
+.  PASS  test_locked_db_blocks_file_operations
+.  PASS  test_locked_db_blocks_attach
+.  PASS  test_locked_db_allows_normal_sql
+.  PASS  test_enabled_db_allows_file_operations
+.  PASS  test_external_access_independent_of_write_protection
+.  PASS  test_compact_works_when_external_access_locked
+. [ 83%]
+  PASS  test_record_increments_series
 .  PASS  test_bucket_distribution
 .  PASS  test_old_events_pruned
 .  PASS  test_gui_traffic_not_counted
-.     [ 84%]
+.                                                                     [ 85%]
 tests/test_user_prefs.py   PASS  test_inserts_newest_first
 .  PASS  test_skips_consecutive_duplicate
 .  PASS  test_keeps_only_max_entries
@@ -201,6 +270,6 @@ tests/test_user_prefs.py   PASS  test_inserts_newest_first
 .  PASS  test_missing_user_is_noop
 .            [100%]
 
-  179/179 tests passed
+  247/247 tests passed
 
-================== 179 passed, 50 skipped in 71.20s (0:01:11) ==================
+======================== 247 passed in 74.34s (0:01:14) ========================
