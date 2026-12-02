@@ -56,6 +56,27 @@ class TestStorageEngine:
         assert result["rows"] == [[1, "Alice"], [2, "Bob"]]
         assert result["row_count"] == 2
 
+    def test_dml_row_count_multi_row_insert(self, storage, tmp_data):
+        (tmp_data / "p").mkdir()
+        storage.create_database("p", "db")
+        storage.execute_query(
+            "p", "db",
+            "CREATE TABLE users (id INTEGER, name VARCHAR, email VARCHAR)",
+            read_only=False,
+        )
+        result = storage.execute_query(
+            "p", "db",
+            "INSERT INTO users (id, name, email) VALUES "
+            "(1, 'Peter Müller', 'peter@example.com'), "
+            "(2, 'Anna Meier', 'anna@example.com'), "
+            "(3, 'John Smith', 'john@example.com')",
+            read_only=False,
+        )
+        assert result["success"] is True
+        assert result["row_count"] == 3
+        assert result["columns"] == []
+        assert result["rows"] == []
+
     def test_query_nonexistent_database(self, storage):
         result = storage.execute_query("no", "no", "SELECT 1")
         assert result["success"] is False

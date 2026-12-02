@@ -5,6 +5,12 @@ versions. For a technical list of changes, see [CHANGELOG.md](CHANGELOG.md).
 
 ## 2.0.x -> 2.1.0
 
+> **No mandatory action required for existing installations.** WebDuck 2.1.0 is
+> backward compatible with existing 2.0.x data and configurations: existing
+> projects and databases continue to work as before. The legacy external
+> file/URL behavior is preserved for existing databases without an explicit
+> setting.
+
 WebDuck 2.1.0 introduces a per-database **External Access Lock** for DuckDB
 file/URL access. The feature is security-relevant and changes defaults for new
 or newly discovered databases.

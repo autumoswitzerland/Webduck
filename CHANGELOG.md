@@ -42,6 +42,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rejected with HTTP `403`. This applies to REST caller-supplied server paths;
   the Web UI continues to use managed upload/download temp files.
 
+### Fixed
+- **DML affected-row count:** Multi-row `INSERT/UPDATE/DELETE/COPY` results no
+  longer report `1` affected row. DuckDB `Count` result sets are now
+  interpreted as affected-row counts (while real `SELECT ... Count ...`
+  results remain normal result sets).
+
 ### Security
 - **DuckDB external access enforcement**: `enable_external_access` is set on
   relevant DuckDB connections according to the per-database setting. When

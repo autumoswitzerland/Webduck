@@ -8,7 +8,7 @@ rootdir: /Users/Mike/Development/git-ext/WebDuck
 configfile: pyproject.toml
 plugins: anyio-4.16.0, asyncio-1.5.0
 asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
-collected 247 items
+collected 248 items
 
 tests/test_api_admin.py   PASS  test_login_success
 .  PASS  test_login_wrong_password
@@ -153,7 +153,7 @@ tests/test_logging.py   PASS  test_logging_disabled_by_default
 .  PASS  test_log_query_error
 .  PASS  test_rotation_config
 .  PASS  test_get_logger_returns_consistent_instance
-.                                            [ 55%]
+.                                            [ 54%]
 tests/test_sql_upload.py   PASS  test_all_statements_succeed
 .  PASS  test_statement_count
 .  PASS  test_tables_created
@@ -184,6 +184,7 @@ tests/test_storage.py   PASS  test_list_projects_empty
 .  PASS  test_delete_project
 .  PASS  test_delete_nonexistent_project
 .  PASS  test_execute_query
+.  PASS  test_dml_row_count_multi_row_insert
 .  PASS  test_query_nonexistent_database
 .  PASS  test_query_syntax_error
 .  PASS  test_get_table_info
@@ -225,13 +226,13 @@ tests/test_storage.py   PASS  test_list_projects_empty
 .  PASS  test_locked_db_allows_normal_sql
 .  PASS  test_enabled_db_allows_file_operations
 .  PASS  test_external_access_independent_of_write_protection
-.  PASS  test_compact_works_when_external_access_locked
 . [ 83%]
-  PASS  test_record_increments_series
+  PASS  test_compact_works_when_external_access_locked
+.  PASS  test_record_increments_series
 .  PASS  test_bucket_distribution
 .  PASS  test_old_events_pruned
 .  PASS  test_gui_traffic_not_counted
-.                                                                     [ 85%]
+.                                                                    [ 85%]
 tests/test_user_prefs.py   PASS  test_inserts_newest_first
 .  PASS  test_skips_consecutive_duplicate
 .  PASS  test_keeps_only_max_entries
@@ -270,6 +271,6 @@ tests/test_user_prefs.py   PASS  test_inserts_newest_first
 .  PASS  test_missing_user_is_noop
 .            [100%]
 
-  247/247 tests passed
+  248/248 tests passed
 
-======================== 247 passed in 74.34s (0:01:14) ========================
+======================== 248 passed in 73.68s (0:01:13) ========================

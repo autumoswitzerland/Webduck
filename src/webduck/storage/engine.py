@@ -1021,6 +1021,30 @@ class StorageEngine:
                         columns = [desc[0] for desc in result.description]
                         rows = [list(r) for r in result.fetchall()]
                         row_count = len(rows)
+
+                        # DuckDB returns DML/COPY/CREATE-AS results as a single-row
+                        # result set with one `Count` column. Treat those as affected
+                        # row counts, but keep real SELECT results (e.g.
+                        # SELECT count(*) AS Count) as normal result sets.
+                        if (
+                            len(columns) == 1
+                            and columns[0].lower() == "count"
+                            and len(rows) == 1
+                            and isinstance(rows[0][0], int)
+                        ):
+                            try:
+                                stmts = con.extract_statements(sql)
+                                stmt_type = stmts[0].type.name if stmts else ""
+                            except Exception:
+                                stmt_type = ""
+                            query_types = {
+                                "SELECT", "PRAGMA", "EXPLAIN", "SHOW", "DESCRIBE",
+                                "SUMMARIZE", "VALUES", "CALL", "RELATION",
+                            }
+                            if stmt_type and stmt_type not in query_types:
+                                row_count = int(rows[0][0])
+                                columns = []
+                                rows = []
                     else:
                         columns = []
                         rows = []
