@@ -29,7 +29,7 @@ storage: StorageEngine | None = None
 auth: AuthManager | None = None
 project_auth: ProjectAuth | None = None
 version: str = ""
-icon: str = ""
+icon: str = "icon.png"
 max_upload_mb: int = 256
 
 # External URLs displayed in the footer and navigation drawer.
@@ -81,11 +81,10 @@ def init_context(
     Copies configuration and service references into module-level globals
     so every page module can access them via ``from webduck.pages import context``.
     """
-    global config, storage, auth, project_auth, version, icon, max_upload_mb
+    global config, storage, auth, project_auth, version, max_upload_mb
     config = cfg
     storage = store
     auth = auth_mgr
     project_auth = proj_auth
     version = cfg.version
-    icon = cfg.icon
     max_upload_mb = cfg.server.max_upload_mb

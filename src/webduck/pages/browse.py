@@ -101,41 +101,46 @@ def register():
                     [], label=_("databases")
                 ).classes("w-40")
 
-                def update_databases():
-                    """Refresh the database dropdown when the project changes.
+            if not projects:
+                ui.label(_("no_projects_found")).classes(
+                    "text-caption q-mt-sm"
+                ).style(f"color: {TEXT_DIM}")
 
-                    Restores the previously selected database if it still
-                    exists in the new project, otherwise selects the first one.
-                    """
-                    if project_select.value:
-                        databases = ctx.storage.list_databases(
-                            project_select.value
-                        )
-                        saved_db = get_user_pref("browse", "database")
-                        target = (
-                            saved_db if saved_db in databases
-                            else (databases[0] if databases else None)
-                        )
-                        database_select.set_options(
-                            databases, value=target
-                        )
+            def update_databases():
+                """Refresh the database dropdown when the project changes.
+
+                Restores the previously selected database if it still
+                exists in the new project, otherwise selects the first one.
+                """
+                if project_select.value:
+                    databases = ctx.storage.list_databases(
+                        project_select.value
+                    )
+                    saved_db = get_user_pref("browse", "database")
+                    target = (
+                        saved_db if saved_db in databases
+                        else (databases[0] if databases else None)
+                    )
+                    database_select.set_options(
+                        databases, value=target
+                    )
+                    set_user_pref(
+                        "browse", "project", project_select.value
+                    )
+                    if target:
                         set_user_pref(
-                            "browse", "project", project_select.value
+                            "browse", "database", target
                         )
-                        if target:
-                            set_user_pref(
-                                "browse", "database", target
-                            )
-                    else:
-                        database_select.set_options([], value=None)
+                else:
+                    database_select.set_options([], value=None)
 
-                project_select.on_value_change(update_databases)
-                database_select.on_value_change(
-                    lambda: set_user_pref(
-                        "browse", "database", database_select.value
-                    ) if database_select.value else None
-                )
-                update_databases()
+            project_select.on_value_change(update_databases)
+            database_select.on_value_change(
+                lambda: set_user_pref(
+                    "browse", "database", database_select.value
+                ) if database_select.value else None
+            )
+            update_databases()
 
         # ── Tree + Result ──────────────────────────────────────
         # Two-column layout: left = object tree (fixed width), right = result table.
@@ -161,7 +166,18 @@ def register():
             proj = project_select.value
             db = database_select.value
             if not proj or not db:
+                with result_container:
+                    if not ctx.storage.list_projects():
+                        msg = _("no_projects_found")
+                    else:
+                        msg = _("select_database")
+                    ui.label(msg).style(f"color: {TEXT_DIM}")
                 return
+
+            with result_container:
+                ui.label(_("select_object_to_view")).style(
+                    f"color: {TEXT_DIM}"
+                )
 
             with tree_container:
                 ui.label(_("database_objects")).classes(
@@ -232,7 +248,7 @@ def register():
                         }
 
                 if not tree_data:
-                    ui.label(_("no_data_found")).style(
+                    ui.label(_("no_database_objects_found")).style(
                         f"color: {TEXT_DIM}"
                     )
                     return
@@ -276,8 +292,15 @@ def register():
                     db = database_select.value
 
                     with result_container:
+                        obj_labels = {
+                            "tables": _("table"),
+                            "views": _("view"),
+                            "indexes": _("index"),
+                            "sequences": _("sequence"),
+                            "macros": _("macro"),
+                        }
                         ui.label(
-                            f"{obj_type}: {name}"
+                            f"{obj_labels.get(obj_type, obj_type)}: {name}"
                         ).classes(
                             "text-h6 q-mb-sm"
                         ).style(f"color: {YELLOW}")

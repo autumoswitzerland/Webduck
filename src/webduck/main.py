@@ -80,7 +80,6 @@ _storage: StorageEngine | None = None
 _auth: AuthManager | None = None
 _project_auth: ProjectAuth | None = None
 _version: str = ""
-_icon: str = ""
 
 # In-memory store for pending exports: token -> Path.
 _export_tokens: dict[str, Path] = {}
@@ -257,11 +256,10 @@ def setup_app(cfg: WebDuckConfig) -> FastAPI:
     Returns:
         A configured ``FastAPI`` instance ready for ``uvicorn.run()``.
     """
-    global _config, _storage, _auth, _project_auth, _version, _icon
+    global _config, _storage, _auth, _project_auth, _version
 
     _config = cfg
     _version = cfg.version
-    _icon = cfg.icon
 
     # Ensure the data directory exists before opening any DuckDB files
     cfg.server.data_dir.mkdir(parents=True, exist_ok=True)
@@ -644,11 +642,14 @@ def main():
         # --- Favicon ---
         # SVG favicons are inlined as data-URLs; other formats are passed
         # as file paths to NiceGUI which handles embedding.
+        from webduck.pages import context as pages_ctx
+
         favicon_path = None
-        if cfg.icon:
+        icon_name = pages_ctx.icon
+        if icon_name:
             candidate = (
                 Path(__file__).resolve().parent
-                / "static" / cfg.icon
+                / "static" / icon_name
             )
             if candidate.exists() and candidate.suffix == ".svg":
                 favicon_path = candidate.read_text()

@@ -374,6 +374,21 @@ msgstr "Durchsuchen"
 msgid "database_objects"
 msgstr "Objekte"
 
+msgid "table"
+msgstr "Tabelle"
+
+msgid "view"
+msgstr "View"
+
+msgid "index"
+msgstr "Index"
+
+msgid "sequence"
+msgstr "Sequenz"
+
+msgid "macro"
+msgstr "Makro"
+
 msgid "views"
 msgstr "Views"
 
@@ -519,3 +534,33 @@ msgstr "Das Objekt wird unwiderruflich entfernt. Dies kann nicht rückgängig ge
 
 msgid "deleted_permanently"
 msgstr "Endgültig gelöscht."
+
+msgid "italian"
+msgstr "Italienisch"
+
+msgid "spanish"
+msgstr "Spanisch"
+
+msgid "keyboard_shortcuts"
+msgstr "Tastenkürzel"
+
+msgid "shortcut_history_previous"
+msgstr "Vorherige Abfrage aus dem Verlauf"
+
+msgid "shortcut_history_next"
+msgstr "Nächste Abfrage aus dem Verlauf"
+
+msgid "select_object_to_view"
+msgstr "Wählen Sie ein Objekt aus, um Details anzuzeigen."
+
+msgid "no_database_objects_found"
+msgstr "Keine Datenbankobjekte gefunden"
+
+msgid "no_rows_found"
+msgstr "Keine Zeilen gefunden"
+
+msgid "no_projects_hint"
+msgstr "Erstellen Sie ein Projekt, um loszulegen."
+
+msgid "no_export_tables"
+msgstr "Keine Tabellen für den Export verfügbar."

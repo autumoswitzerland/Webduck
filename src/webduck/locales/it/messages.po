@@ -1,0 +1,553 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: it\n"
+
+# General
+msgid "WebDuck"
+msgstr "WebDuck"
+
+msgid "version"
+msgstr "versione"
+
+# Navigation
+msgid "dashboard"
+msgstr "Dashboard"
+
+msgid "projects"
+msgstr "Progetti"
+
+msgid "databases"
+msgstr "Database"
+
+msgid "settings"
+msgstr "Impostazioni"
+
+msgid "logout"
+msgstr "Disconnetti"
+
+# Auth
+msgid "login"
+msgstr "Accedi"
+
+msgid "username"
+msgstr "Nome utente"
+
+msgid "password"
+msgstr "Password"
+
+msgid "login_button"
+msgstr "Accedi"
+
+msgid "logout_button"
+msgstr "Disconnetti"
+
+msgid "invalid_credentials"
+msgstr "Credenziali non valide"
+
+# Dashboard
+msgid "dashboard_title"
+msgstr "Dashboard"
+
+msgid "total_projects"
+msgstr "Progetti totali"
+
+msgid "total_databases"
+msgstr "Database totali"
+
+msgid "server_status"
+msgstr "Stato del server"
+
+msgid "traffic_monitor"
+msgstr "Monitor del traffico"
+
+msgid "queries_per_min"
+msgstr "Query/min"
+
+msgid "active_sessions"
+msgstr "Sessioni attive"
+
+msgid "storage_overview"
+msgstr "Panoramica archiviazione"
+
+msgid "size"
+msgstr "Dimensione"
+
+msgid "total"
+msgstr "Totale"
+
+msgid "objects"
+msgstr "Oggetti"
+
+# Projects
+msgid "projects_title"
+msgstr "Progetti"
+
+msgid "create_project"
+msgstr "Crea progetto"
+
+msgid "project_name"
+msgstr "Nome progetto"
+
+msgid "project_description"
+msgstr "Descrizione progetto"
+
+msgid "delete_project"
+msgstr "Elimina progetto"
+
+msgid "confirm_delete_project"
+msgstr "Sei sicuro di voler eliminare questo progetto?"
+
+# Databases
+msgid "databases_title"
+msgstr "Database"
+
+msgid "create_database"
+msgstr "Crea database"
+
+msgid "database_name"
+msgstr "Nome database"
+
+msgid "api_password"
+msgstr "Password API"
+
+msgid "optional"
+msgstr "opzionale"
+
+msgid "generate_password"
+msgstr "Genera password"
+
+msgid "change_password"
+msgstr "Cambia password"
+
+msgid "remove_password"
+msgstr "Rimuovi password"
+
+msgid "confirm_remove_password"
+msgstr "Sei sicuro di voler rimuovere la password?"
+
+msgid "password_removed"
+msgstr "Password rimossa"
+
+msgid "delete_database"
+msgstr "Elimina database"
+
+msgid "confirm_delete_database"
+msgstr "Sei sicuro di voler eliminare questo database?"
+
+msgid "compress"
+msgstr "Comprimi"
+
+msgid "compress_database"
+msgstr "Comprimi database"
+
+msgid "compress_recommended"
+msgstr "Compressione consigliata"
+
+msgid "confirm_compress_database"
+msgstr "Sei sicuro di voler comprimere questo database?"
+
+msgid "compressing"
+msgstr "Compressione in corso"
+
+msgid "compress_success"
+msgstr "Database compresso con successo"
+
+msgid "compress_no_gain"
+msgstr "Nessun risparmio di spazio"
+
+msgid "compress_grew"
+msgstr "La dimensione è aumentata"
+
+msgid "write_protection"
+msgstr "Protezione scrittura (sola lettura)"
+
+msgid "write_protection_on"
+msgstr "Protezione scrittura attivata"
+
+msgid "write_protection_off"
+msgstr "Protezione scrittura disattivata"
+
+msgid "write_protection_hint"
+msgstr "Questo database è protetto da scrittura (sola lettura). Le operazioni di scrittura sono bloccate."
+
+msgid "external_access"
+msgstr "Protezione accesso esterno"
+
+msgid "external_access_on"
+msgstr "Accesso esterno abilitato"
+
+msgid "external_access_off"
+msgstr "Accesso esterno disabilitato"
+
+msgid "external_access_hint"
+msgstr "L'accesso esterno ai file è disabilitato per questo database. Le operazioni su file come COPY, read_csv_auto(), read_parquet(), read_json_auto(), read_text() e ATTACH sono bloccate."
+
+# SQL Editor
+msgid "sql_editor"
+msgstr "Editor SQL"
+
+msgid "execute_query"
+msgstr "Esegui query"
+
+msgid "query_result"
+msgstr "Risultato query"
+
+msgid "no_results"
+msgstr "Nessun risultato"
+
+msgid "rows_affected"
+msgstr "righe interessate"
+
+msgid "row_inserted"
+msgstr "%d riga inserita"
+
+msgid "rows_inserted"
+msgstr "%d righe inserite"
+
+msgid "row_updated"
+msgstr "%d riga aggiornata"
+
+msgid "rows_updated"
+msgstr "%d righe aggiornate"
+
+msgid "row_deleted"
+msgstr "%d riga eliminata"
+
+msgid "rows_deleted"
+msgstr "%d righe eliminate"
+
+msgid "query_executed"
+msgstr "Query eseguita"
+
+msgid "query_history"
+msgstr "Cronologia query"
+
+msgid "sql_editor_hint"
+msgstr "Alt+Invio per eseguire, Alt+Su/Giù per la cronologia"
+
+msgid "no_history"
+msgstr "Nessuna cronologia"
+
+msgid "row_returned"
+msgstr "%d riga restituita"
+
+msgid "rows_returned"
+msgstr "%d righe restituite"
+
+msgid "execution_time"
+msgstr "Tempo di esecuzione"
+
+# Tables
+msgid "tables"
+msgstr "Tabelle"
+
+msgid "columns"
+msgstr "Colonne"
+
+msgid "rows"
+msgstr "Righe"
+
+msgid "import_file"
+msgstr "Importa file"
+
+msgid "export_file"
+msgstr "Esporta file"
+
+# Errors
+msgid "error"
+msgstr "Errore"
+
+msgid "success"
+msgstr "Successo"
+
+msgid "not_found"
+msgstr "Non trovato"
+
+msgid "permission_denied"
+msgstr "Permesso negato"
+
+msgid "server_error"
+msgstr "Errore del server"
+
+# Actions
+msgid "save"
+msgstr "Salva"
+
+msgid "cancel"
+msgstr "Annulla"
+
+msgid "delete"
+msgstr "Elimina"
+
+msgid "edit"
+msgstr "Modifica"
+
+msgid "create"
+msgstr "Crea"
+
+msgid "close"
+msgstr "Chiudi"
+
+msgid "confirm"
+msgstr "Conferma"
+
+# Language selector
+msgid "language"
+msgstr "Lingua"
+
+msgid "english"
+msgstr "Inglese"
+
+msgid "german"
+msgstr "Tedesco"
+
+msgid "french"
+msgstr "Francese"
+
+# Additional UI strings
+msgid "navigation"
+msgstr "Navigazione"
+
+msgid "online"
+msgstr "Online"
+
+msgid "offline"
+msgstr "Offline"
+
+msgid "no_projects_found"
+msgstr "Nessun progetto trovato"
+
+msgid "select_database"
+msgstr "Seleziona database"
+
+msgid "sql_queries"
+msgstr "Query SQL"
+
+msgid "sql_upload"
+msgstr "Caricamento SQL"
+
+msgid "execute_upload"
+msgstr "Esegui caricamento"
+
+msgid "drop_sql_file"
+msgstr "Trascina qui un file SQL"
+
+msgid "only_sql_allowed"
+msgstr "Sono consentiti solo file .sql"
+
+msgid "file_too_large"
+msgstr "File troppo grande"
+
+msgid "file_loaded"
+msgstr "File caricato"
+
+msgid "no_file_loaded"
+msgstr "Nessun file caricato"
+
+msgid "reserved_name"
+msgstr "Nome riservato"
+
+msgid "statement_executed"
+msgstr "%d istruzione eseguita"
+
+msgid "statements_executed"
+msgstr "%d istruzioni eseguite"
+
+# Browse
+msgid "browse"
+msgstr "Sfoglia"
+
+msgid "database_objects"
+msgstr "Oggetti del database"
+
+msgid "table"
+msgstr "Tabella"
+
+msgid "view"
+msgstr "Vista"
+
+msgid "index"
+msgstr "Indice"
+
+msgid "sequence"
+msgstr "Sequenza"
+
+msgid "macro"
+msgstr "Macro"
+
+msgid "views"
+msgstr "Viste"
+
+msgid "indexes"
+msgstr "Indici"
+
+msgid "sequences"
+msgstr "Sequenze"
+
+msgid "macros"
+msgstr "Macro"
+
+msgid "no_data_found"
+msgstr "Nessun dato trovato"
+
+msgid "showing_rows"
+msgstr "Visualizzazione righe"
+
+msgid "all_rows_shown"
+msgstr "Tutte le righe visualizzate"
+
+msgid "total_rows"
+msgstr "Righe totali"
+
+msgid "updated"
+msgstr "Aggiornato"
+
+msgid "invalid_value"
+msgstr "Valore non valido"
+
+msgid "duckdb_fk_note"
+msgstr "Nota: DuckDB può segnalare errori di vincolo durante l'aggiornamento di tabelle con relazioni di chiave esterna."
+
+# Import/Export
+msgid "import_export"
+msgstr "Importa/Esporta"
+
+msgid "csv_import"
+msgstr "Importa CSV"
+
+msgid "csv_export"
+msgstr "Esporta CSV"
+
+msgid "drop_file"
+msgstr "Trascina qui un file"
+
+msgid "table_name"
+msgstr "Nome tabella"
+
+msgid "table_name_required"
+msgstr "Nome tabella richiesto"
+
+msgid "select_table"
+msgstr "Seleziona tabella"
+
+msgid "importing"
+msgstr "Importazione"
+
+msgid "exporting"
+msgstr "Esportazione"
+
+msgid "import_success"
+msgstr "Importazione %s riuscita"
+
+msgid "export_success"
+msgstr "Esportazione %s riuscita"
+
+msgid "execute_import"
+msgstr "Esegui importazione"
+
+msgid "execute_export"
+msgstr "Esegui esportazione"
+
+msgid "import"
+msgstr "Importa"
+
+msgid "export"
+msgstr "Esporta"
+
+msgid "format"
+msgstr "Formato"
+
+msgid "import_hint"
+msgstr "Importa file CSV, Parquet o JSON"
+
+# Trash
+msgid "trash"
+msgstr "Cestino"
+
+msgid "trash_title"
+msgstr "Cestino"
+
+msgid "project"
+msgstr "Progetto"
+
+msgid "empty_trash"
+msgstr "Svuota cestino"
+
+msgid "confirm_empty_trash"
+msgstr "Sei sicuro di voler svuotare il cestino?"
+
+msgid "trash_empty"
+msgstr "Il cestino è vuoto"
+
+msgid "trash_emptied"
+msgstr "Cestino svuotato"
+
+msgid "moved_to_trash"
+msgstr "Spostato nel cestino"
+
+msgid "restore"
+msgstr "Ripristina"
+
+msgid "restore_success"
+msgstr "Ripristinato con successo"
+
+msgid "restore_conflict_db"
+msgstr "Conflitto database durante il ripristino"
+
+msgid "restore_conflict_project"
+msgstr "Conflitto progetto durante il ripristino"
+
+msgid "restore_conflict_hint"
+msgstr "Esiste già un oggetto con lo stesso nome. Sovrascrivere?"
+
+msgid "overwrite"
+msgstr "Sovrascrivi"
+
+msgid "deleted_at"
+msgstr "Eliminato il"
+
+msgid "delete_permanently"
+msgstr "Elimina definitivamente"
+
+msgid "confirm_delete_permanently_db"
+msgstr "Eliminare definitivamente questo database?"
+
+msgid "confirm_delete_permanently_project"
+msgstr "Eliminare definitivamente questo progetto?"
+
+msgid "confirm_delete_permanently_hint"
+msgstr "Questa azione è irreversibile."
+
+msgid "deleted_permanently"
+msgstr "Eliminato definitivamente"
+
+msgid "italian"
+msgstr "Italiano"
+
+msgid "spanish"
+msgstr "Spagnolo"
+
+msgid "keyboard_shortcuts"
+msgstr "Scorciatoie da tastiera"
+
+msgid "shortcut_history_previous"
+msgstr "Query precedente dalla cronologia"
+
+msgid "shortcut_history_next"
+msgstr "Query successiva dalla cronologia"
+
+msgid "select_object_to_view"
+msgstr "Seleziona un oggetto per visualizzarne i dettagli."
+
+msgid "no_database_objects_found"
+msgstr "Nessun oggetto del database trovato"
+
+msgid "no_rows_found"
+msgstr "Nessuna riga trovata"
+
+msgid "no_projects_hint"
+msgstr "Crea un progetto per iniziare."
+
+msgid "no_export_tables"
+msgstr "Nessuna tabella disponibile per l'esportazione."

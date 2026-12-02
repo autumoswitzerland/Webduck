@@ -374,6 +374,21 @@ msgstr "Browse"
 msgid "database_objects"
 msgstr "Objects"
 
+msgid "table"
+msgstr "Table"
+
+msgid "view"
+msgstr "View"
+
+msgid "index"
+msgstr "Index"
+
+msgid "sequence"
+msgstr "Sequence"
+
+msgid "macro"
+msgstr "Macro"
+
 msgid "views"
 msgstr "Views"
 
@@ -519,3 +534,33 @@ msgstr "The object will be removed for good. This cannot be undone."
 
 msgid "deleted_permanently"
 msgstr "Permanently deleted."
+
+msgid "italian"
+msgstr "Italian"
+
+msgid "spanish"
+msgstr "Spanish"
+
+msgid "keyboard_shortcuts"
+msgstr "Keyboard shortcuts"
+
+msgid "shortcut_history_previous"
+msgstr "Previous query from history"
+
+msgid "shortcut_history_next"
+msgstr "Next query from history"
+
+msgid "select_object_to_view"
+msgstr "Select an object to view its details."
+
+msgid "no_database_objects_found"
+msgstr "No database objects found"
+
+msgid "no_rows_found"
+msgstr "No rows found"
+
+msgid "no_projects_hint"
+msgstr "Create a project to get started."
+
+msgid "no_export_tables"
+msgstr "No tables available for export."

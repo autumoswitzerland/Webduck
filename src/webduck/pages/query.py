@@ -102,70 +102,100 @@ def register():
                     [], label=_("databases")
                 ).classes("w-40")
 
-                def update_databases():
-                    """Refresh the database dropdown when the project changes.
+            if not projects:
+                ui.label(_("no_projects_found")).classes(
+                    "text-caption q-mt-sm"
+                ).style(f"color: {TEXT_DIM}")
 
-                    Restores the previously selected database if it still
-                    exists in the new project, otherwise selects the first one.
-                    """
-                    if project_select.value:
-                        databases = ctx.storage.list_databases(
-                            project_select.value
-                        )
-                        saved_db = get_user_pref("query", "database")
-                        target = (
-                            saved_db if saved_db in databases
-                            else (databases[0] if databases else None)
-                        )
-                        database_select.set_options(
-                            databases, value=target
-                        )
-                        set_user_pref(
-                            "query", "project", project_select.value
-                        )
-                        if target:
-                            set_user_pref("query", "database", target)
-                        # Refresh history even if the database name is
-                        # unchanged (same name in a different project),
-                        # since on_value_change does not fire then.
-                        if history_ready[0]:
-                            render_history()
-                    else:
-                        database_select.set_options([], value=None)
+            def update_databases():
+                """Refresh the database dropdown when the project changes.
 
-                project_select.on_value_change(update_databases)
-
-                # Refresh the history panel when the database changes.
-                # Guarded by ``history_ready`` because the dropdown can fire
-                # during the initial page build before the panel exists.
-                history_ready = [False]
-
-                # Holds a callback (set by Card 3) that shows/hides the
-                # write-protection hint in the SQL upload drop zone.
-                _wp_hint_ref = [None]
-
-                def on_database_change():
-                    if database_select.value:
-                        set_user_pref(
-                            "query", "database", database_select.value
-                        )
+                Restores the previously selected database if it still
+                exists in the new project, otherwise selects the first one.
+                """
+                if project_select.value:
+                    databases = ctx.storage.list_databases(
+                        project_select.value
+                    )
+                    saved_db = get_user_pref("query", "database")
+                    target = (
+                        saved_db if saved_db in databases
+                        else (databases[0] if databases else None)
+                    )
+                    database_select.set_options(
+                        databases, value=target
+                    )
+                    set_user_pref(
+                        "query", "project", project_select.value
+                    )
+                    if target:
+                        set_user_pref("query", "database", target)
+                    # Refresh history even if the database name is
+                    # unchanged (same name in a different project),
+                    # since on_value_change does not fire then.
                     if history_ready[0]:
                         render_history()
-                    if _wp_hint_ref[0]:
-                        _wp_hint_ref[0]()
+                else:
+                    database_select.set_options([], value=None)
 
-                database_select.on_value_change(on_database_change)
-                update_databases()
+            project_select.on_value_change(update_databases)
+
+            # Refresh the history panel when the database changes.
+            # Guarded by ``history_ready`` because the dropdown can fire
+            # during the initial page build before the panel exists.
+            history_ready = [False]
+
+            # Holds a callback (set by Card 3) that shows/hides the
+            # write-protection hint in the SQL upload drop zone.
+            _wp_hint_ref = [None]
+
+            def on_database_change():
+                if database_select.value:
+                    set_user_pref(
+                        "query", "database", database_select.value
+                    )
+                if history_ready[0]:
+                    render_history()
+                if _wp_hint_ref[0]:
+                    _wp_hint_ref[0]()
+
+            database_select.on_value_change(on_database_change)
+            update_databases()
 
         # ── Card 2: SQL Queries ────────────────────────────────
         with ui.card().classes("w-full q-mt-sm"):
-            with ui.row().classes("items-baseline gap-2"):
+            with ui.row().classes("items-center gap-2"):
                 ui.label(_("sql_queries")).classes(
                     "text-h5"
                 ).style(f"color: {YELLOW_LIGHT}")
                 ui.label(_("sql_editor_hint")).classes(
                     "text-caption"
                 ).style("color: #888; font-size: 0.9em;")
+
+                with ui.dialog() as shortcuts_dialog, ui.card().style(
+                    "background: #1E1E1E; border: 1px solid #333; min-width: 320px;"
+                ):
+                    ui.label(_("keyboard_shortcuts")).classes(
+                        "text-h6"
+                    ).style(f"color: {YELLOW}")
+                    for keys, desc in [
+                        ("Alt+Enter", _("execute_query")),
+                        ("Alt+Up", _("shortcut_history_previous")),
+                        ("Alt+Down", _("shortcut_history_next")),
+                    ]:
+                        with ui.row().classes("w-full items-center gap-3 q-py-xs"):
+                            ui.label(keys).style(
+                                "color: #FFD54F; font-family: monospace; min-width: 90px;"
+                            )
+                            ui.label(desc).style(f"color: {TEXT_SOFT}")
+                    ui.button(_("close"), on_click=shortcuts_dialog.close).props(
+                        "outline color=grey"
+                    ).classes("q-mt-sm border-button")
+
+                with ui.button(
+                    on_click=shortcuts_dialog.open,
+                ).props("flat round dense").tooltip(_("keyboard_shortcuts")):
+                    ui.icon("keyboard").style("color: #888888 !important;")
 
             ui.label("SQL").classes(
                 "text-caption text-bold q-mb-xs"
@@ -181,7 +211,17 @@ def register():
             # cycle through the history in shell style (see below).
             history_expansion = ui.expansion(
                 _("query_history"), icon="history"
-            ).classes("w-full q-mt-sm q-query-history")
+            ).classes("w-full q-mt-sm q-query-history").style(
+                "border-radius: 8px; overflow: hidden;"
+            )
+            ui.add_css(
+                ".q-query-history .q-item__section--avatar .q-icon "
+                "{ color: #888888 !important; }"
+                ".q-query-history .q-expansion-item__content {"
+                " border-radius: 0 0 8px 8px;"
+                " padding-left: 8px; padding-right: 8px;"
+                "}"
+            )
 
             with history_expansion:
                 history_list = ui.column().classes("w-full gap-1")
@@ -413,32 +453,37 @@ def register():
                             result, result.get("sql", "")
                         )
                         if kind == "table":
-                            ui.table(
-                                columns=[
-                                    {"name": c, "label": c, "field": c}
-                                    for c in data["columns"]
-                                ],
-                                rows=[
-                                    {
-                                        c: v
-                                        for c, v in zip(
-                                            data["columns"], row
-                                        )
-                                    }
-                                    for row in data["rows"]
-                                ],
-                            ).classes("w-full").props(
-                                "flat bordered"
-                            )
                             rc = data["row_count"]
-                            key = (
-                                "row_returned"
-                                if rc == 1
-                                else "rows_returned"
-                            )
-                            ui.label(_(key) % rc).classes(
-                                "text-caption q-mt-sm"
-                            )
+                            if rc == 0:
+                                ui.label(_("no_rows_found")).classes(
+                                    "text-caption q-mt-sm"
+                                ).style(f"color: {TEXT_DIM}")
+                            else:
+                                ui.table(
+                                    columns=[
+                                        {"name": c, "label": c, "field": c}
+                                        for c in data["columns"]
+                                    ],
+                                    rows=[
+                                        {
+                                            c: v
+                                            for c, v in zip(
+                                                data["columns"], row
+                                            )
+                                        }
+                                        for row in data["rows"]
+                                    ],
+                                ).classes("w-full").props(
+                                    "flat bordered"
+                                )
+                                key = (
+                                    "row_returned"
+                                    if rc == 1
+                                    else "rows_returned"
+                                )
+                                ui.label(_(key) % rc).classes(
+                                    "text-caption q-mt-sm"
+                                )
                         elif kind == "text":
                             ui.label(data).style(
                                 f"color: {TEXT_DIM}"

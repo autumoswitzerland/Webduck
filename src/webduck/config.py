@@ -174,7 +174,6 @@ class WebDuckConfig(BaseModel):
     """
 
     version: str = Field(default_factory=_detect_version)
-    icon: str = "icon.svg"
     server: ServerConfig = Field(default_factory=ServerConfig)
     auth: AuthConfig = Field(default_factory=AuthConfig)
     logging: LoggingConfig = Field(default_factory=LoggingConfig)

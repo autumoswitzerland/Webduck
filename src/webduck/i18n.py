@@ -58,7 +58,7 @@ from pathlib import Path
 DEFAULT_LANGUAGE = "en"
 
 # Languages with PO files under ``locales/<lang>/messages.po``.
-SUPPORTED_LANGUAGES = ["en", "de", "fr"]
+SUPPORTED_LANGUAGES = ["en", "de", "fr", "it", "es"]
 
 # Locales directory — inside the package (src/webduck/locales/).
 # Layout:  locales/en/LC_MESSAGES/messages.mo
@@ -75,9 +75,10 @@ def _ensure_mo_files() -> None:
       2. Compare its modification time against ``locales/<lang>/LC_MESSAGES/messages.mo``.
       3. If the MO is missing or stale, use Babel to compile a fresh MO.
 
-    Babel is an optional dependency — if it's not installed, the
-    ``ImportError`` is caught and silently ignored.  In that case the
-    pre-existing MO files (or ``NullTranslations`` fallback) are used.
+    Babel is a declared dependency; the compilation is still guarded
+    defensively. If Babel is unavailable, the ``ImportError`` is caught
+    and compilation is skipped, falling back to pre-existing MO files
+    (or ``NullTranslations``).
     """
     for lang in SUPPORTED_LANGUAGES:
         lang_dir = LOCALES_DIR / lang
@@ -187,5 +188,7 @@ def get_language_name(code: str) -> str:
         "en": "English",
         "de": "Deutsch",
         "fr": "Français",
+        "it": "Italiano",
+        "es": "Español",
     }
     return names.get(code, code)

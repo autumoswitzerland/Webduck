@@ -29,6 +29,7 @@ from webduck.auth.manager import ProjectAuth
 from webduck.pages import context as ctx
 from webduck.pages.context import (
     BG_CARD,
+    TEXT_DIM,
     TEXT_SOFT,
     YELLOW,
     YELLOW_LIGHT,
@@ -974,6 +975,9 @@ def register():
                 ui.label(_("no_projects_found")).classes(
                     "text-caption"
                 )
+                ui.label(_("no_projects_hint")).classes(
+                    "text-caption"
+                ).style(f"color: {TEXT_DIM}")
 
         # ── Client-side drag & drop reordering ─────────────
         # Injects JavaScript that makes project cards draggable via

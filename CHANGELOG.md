@@ -5,6 +5,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-02
+
+This is a convenience and X-Mas release focused on internationalization and UI polish.
+
+### Added
+- **Full UI translations for French, Italian, and Spanish**: New `fr`, `it`,
+  and `es` locale catalogs (`messages.po`/`messages.mo`) covering all existing
+  UI strings.
+- **Language switcher in header**: Logged-in users can switch the UI language
+  from the header menu without logging out. The selected language is stored in
+  the user session and the page reloads to apply translations consistently.
+- **Keyboard shortcut help in SQL editor**: A small keyboard button opens a
+  shortcut dialog (Alt+Enter, Alt+Up/Down) while keeping the existing inline
+  hint.
+
+### Changed
+- **Login language persistence**: The selected login language is preserved
+  across logout. Logout still clears auth/session data (`token`, `username`,
+  flash, etc.) but keeps the explicit `language` preference.
+- **Login/header UI polish**: Refined login card layout (centered logo above
+  title, spacing, copyright line with autumo link), darker autumo-toned login
+  button, and subtle header logo shadow.
+- **Icon configuration**: The application icon is no longer read from
+  `webduck.yaml` / config. It is now a fixed code-level setting in
+  `src/webduck/pages/context.py` (`icon = "icon.png"`). Existing `icon:` keys
+  in user YAML files are ignored.
+- **Config `version` key removed from YAML templates**: The stale `version`
+  field was removed from `webduck.yaml` / `webduck-dev.yaml`. It had no effect;
+  WebDuck always takes the actual version from the package/`pyproject.toml`.
+
+### Fixed
+- **Browse object labels**: The object detail header in Browse now shows
+  translated singular type labels (e.g. `Tabelle: ...` / `Table: ...`) aligned
+  with the object tree terminology.
+- **Empty states**: Clearer empty-state messages in Browse (no
+  project/database selected, no database objects, select an object), Projects
+  (no projects hint), Import/Export (no projects/tables available), and Query
+  (no projects, no rows found without rendering an empty result table).
+
 ## [2.1.0] - 2026-12-01
 
 This release was triggered by a security issue reported by [Chryui](http://github.com/Cherry7593):

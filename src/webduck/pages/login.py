@@ -59,22 +59,23 @@ def register():
 
             # -- Login card: icon + version title, credential fields, button
             with ui.card().style(
-                f"background: {BG_CARD}; padding: 20px 24px 20px 24px;"
+                f"background: {BG_CARD}; padding: 20px 24px 20px 24px; border-radius: 14px;"
             ):
-                # -- Branding row: optional icon + "WebDuck vX.Y.Z"
-                with ui.row().classes("items-center gap-2"):
+                # -- Branding: icon centered above "WebDuck vX.Y.Z"
+                with ui.column().classes("items-center gap-2 w-full"):
                     if ctx.icon:
                         ui.html(
                             f'<img src="/static/{ctx.icon}" alt="icon" '
-                            f'style="height:36px; vertical-align:middle;">'
+                            f'style="height:128px; vertical-align:middle; margin-top: 8px; margin-bottom: 5px; '
+                            f'filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.45)) drop-shadow(-0.5px 2px 3px rgba(0, 0, 0, 0.3));">'
                         )
                     ui.label(f"WebDuck {ctx.version}").classes(
                         "text-h4 text-bold"
                     ).style(f"color: {YELLOW}")
 
-                ui.space().classes("h-3")
+                ui.space().style("height: 0px")
 
-                username = ui.input(_("username")).classes("w-full")
+                username = ui.input(_("username")).classes("w-full").style("margin-top: -4px;")
                 password = ui.input(
                     _("password"), password=True
                 ).classes("w-full")
@@ -113,28 +114,43 @@ def register():
 
                 ui.space().classes("h-3")
 
-                ui.button(
-                    _("login_button"), on_click=handle_login
-                ).classes("w-full")
+                # -- Action area: login button + language selector with fixed gap
+                with ui.column().classes("w-full").style("gap: 18px; padding-bottom: 2px;"):
+                    ui.button(
+                        _("login_button"), on_click=handle_login
+                    ).classes("w-full").props("unelevated").style(
+                        "background: #186078 !important; color: #FFFFFF !important;"
+                    )
 
-                ui.space().classes("h-3")
+                    lang_options = {
+                        code: get_language_name(code)
+                        for code in get_supported_languages()
+                    }
 
-                # -- Language selector: changes language and reloads the page
-                #    to re-render all UI strings in the chosen locale.
-                lang_options = {
-                    code: get_language_name(code)
-                    for code in get_supported_languages()
-                }
-
-                ui.select(
-                    lang_options,
-                    value=saved_lang,
-                    on_change=lambda e: (
-                        nicegui_app.storage.user.update(
-                            {"language": e.value}
+                    ui.select(
+                        lang_options,
+                        value=saved_lang,
+                        on_change=lambda e: (
+                            nicegui_app.storage.user.update(
+                                {"language": e.value}
+                            ),
+                            ui.navigate.reload(),
                         ),
-                        ui.navigate.reload(),
-                    ),
-                ).classes("w-full q-mt-sm").props(
-                    "outlined dense"
+                    ).classes("w-full").props(
+                        "outlined dense hide-bottom-space"
+                    )
+
+            # -- Copyright line below the login card
+            from datetime import datetime
+            with ui.row().classes("items-center gap-1"):
+                ui.html(
+                    '<img src="/static/footer-logo.png" '
+                    'style="width: 16px; height: auto; filter: brightness(0.65); position: relative; top: -1px;">'
+                )
+                ui.html(
+                    f'<span style="color: #666; font-size: 0.9em; margin-left: -2px;">'
+                    f'&copy; {datetime.now().year} '
+                    f'<a href="{ctx.AUTUMO_URL}" target="_blank" '
+                    f'style="color: #666; text-decoration: none;">autumo GmbH</a>'
+                    f'</span>'
                 )

@@ -91,62 +91,67 @@ def register():
                     [], label=_("databases")
                 ).classes("w-40")
 
-                def update_databases():
-                    """Refresh the database dropdown when the project changes.
+            if not projects:
+                ui.label(_("no_projects_found")).classes(
+                    "text-caption q-mt-sm"
+                ).style(f"color: {TEXT_DIM}")
 
-                    Restores the previously selected database if it still
-                    exists in the new project, otherwise selects the first one.
-                    """
-                    if project_select.value:
-                        databases = ctx.storage.list_databases(
-                            project_select.value
-                        )
-                        saved_db = get_user_pref("import", "database")
-                        target = saved_db if saved_db in databases else (databases[0] if databases else None)
-                        database_select.set_options(databases, value=target)
-                        set_user_pref("import", "project", project_select.value)
-                        if target:
-                            set_user_pref("import", "database", target)
-                    else:
-                        database_select.set_options([], value=None)
+            def update_databases():
+                """Refresh the database dropdown when the project changes.
 
-                project_select.on_value_change(update_databases)
-                # The upload widget (created further down) is stored in this
-                # list so the DB-change handler can enable/disable it.
-                _upload_ref = [None]
-
-                def update_import_state():
-                    """React to a database change.
-
-                    Persists the selection and — for write-protected
-                    databases — disables the upload widget up front (so no
-                    file is transferred in the first place) and shows the
-                    write-protection hint right in the widget label.  The
-                    check therefore happens before any upload, not after.
-                    """
-                    if database_select.value:
-                        set_user_pref(
-                            "import", "database", database_select.value
-                        )
-                    from webduck.auth.manager import ProjectAuth
-                    _pa = ctx.project_auth or ProjectAuth(ctx.storage.data_dir)
-                    _protected = bool(
-                        database_select.value
-                    ) and _pa.is_database_write_protected(
-                        project_select.value, database_select.value
+                Restores the previously selected database if it still
+                exists in the new project, otherwise selects the first one.
+                """
+                if project_select.value:
+                    databases = ctx.storage.list_databases(
+                        project_select.value
                     )
-                    if _upload_ref[0] is not None:
-                        if _protected:
-                            _upload_ref[0].disable()
-                            _upload_ref[0].set_label(
-                                _("write_protection_hint")
-                            )
-                        else:
-                            _upload_ref[0].enable()
-                            _upload_ref[0].set_label(_("drop_file"))
+                    saved_db = get_user_pref("import", "database")
+                    target = saved_db if saved_db in databases else (databases[0] if databases else None)
+                    database_select.set_options(databases, value=target)
+                    set_user_pref("import", "project", project_select.value)
+                    if target:
+                        set_user_pref("import", "database", target)
+                else:
+                    database_select.set_options([], value=None)
 
-                database_select.on_value_change(update_import_state)
-                update_databases()
+            project_select.on_value_change(update_databases)
+            # The upload widget (created further down) is stored in this
+            # list so the DB-change handler can enable/disable it.
+            _upload_ref = [None]
+
+            def update_import_state():
+                """React to a database change.
+
+                Persists the selection and — for write-protected
+                databases — disables the upload widget up front (so no
+                file is transferred in the first place) and shows the
+                write-protection hint right in the widget label.  The
+                check therefore happens before any upload, not after.
+                """
+                if database_select.value:
+                    set_user_pref(
+                        "import", "database", database_select.value
+                    )
+                from webduck.auth.manager import ProjectAuth
+                _pa = ctx.project_auth or ProjectAuth(ctx.storage.data_dir)
+                _protected = bool(
+                    database_select.value
+                ) and _pa.is_database_write_protected(
+                    project_select.value, database_select.value
+                )
+                if _upload_ref[0] is not None:
+                    if _protected:
+                        _upload_ref[0].disable()
+                        _upload_ref[0].set_label(
+                            _("write_protection_hint")
+                        )
+                    else:
+                        _upload_ref[0].enable()
+                        _upload_ref[0].set_label(_("drop_file"))
+
+            database_select.on_value_change(update_import_state)
+            update_databases()
 
         # ── Card 2: Import ──────────────────────────────
         # File upload via HTTP multipart (NiceGUI ui.upload).
@@ -357,6 +362,11 @@ def register():
                     value="csv",
                 ).classes("w-40")
 
+            no_tables_label = ui.label(_("no_export_tables")).classes(
+                "text-caption q-mt-xs"
+            ).style(f"color: {TEXT_DIM}")
+            no_tables_label.set_visibility(False)
+
             def update_tables():
                 """Refresh the table dropdown when the database changes.
 
@@ -372,12 +382,15 @@ def register():
                         raw = result.get("tables", []) if isinstance(result, dict) else []
                         tables = [t["name"] for t in raw if isinstance(t, dict) and "name" in t]
                         table_select.set_options(tables, value=tables[0] if tables else None)
+                        no_tables_label.set_visibility(not tables)
                     except Exception as e:
                         from webduck.logging import log_error
                         log_error(f"Tables list error [{project_select.value}/{database_select.value}]: {e}")
                         table_select.set_options([], value=None)
+                        no_tables_label.set_visibility(False)
                 else:
                     table_select.set_options([], value=None)
+                    no_tables_label.set_visibility(False)
 
             database_select.on_value_change(update_tables)
             update_tables()

@@ -1,0 +1,553 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+# General
+msgid "WebDuck"
+msgstr "WebDuck"
+
+msgid "version"
+msgstr "version"
+
+# Navigation
+msgid "dashboard"
+msgstr "Tableau de bord"
+
+msgid "projects"
+msgstr "Projets"
+
+msgid "databases"
+msgstr "Bases de données"
+
+msgid "settings"
+msgstr "Paramètres"
+
+msgid "logout"
+msgstr "Déconnexion"
+
+# Auth
+msgid "login"
+msgstr "Connexion"
+
+msgid "username"
+msgstr "Nom d'utilisateur"
+
+msgid "password"
+msgstr "Mot de passe"
+
+msgid "login_button"
+msgstr "Se connecter"
+
+msgid "logout_button"
+msgstr "Se déconnecter"
+
+msgid "invalid_credentials"
+msgstr "Identifiants invalides"
+
+# Dashboard
+msgid "dashboard_title"
+msgstr "Tableau de bord"
+
+msgid "total_projects"
+msgstr "Total des projets"
+
+msgid "total_databases"
+msgstr "Total des bases de données"
+
+msgid "server_status"
+msgstr "État du serveur"
+
+msgid "traffic_monitor"
+msgstr "Moniteur de trafic"
+
+msgid "queries_per_min"
+msgstr "Requêtes/min"
+
+msgid "active_sessions"
+msgstr "Sessions actives"
+
+msgid "storage_overview"
+msgstr "Aperçu du stockage"
+
+msgid "size"
+msgstr "Taille"
+
+msgid "total"
+msgstr "Total"
+
+msgid "objects"
+msgstr "Objets"
+
+# Projects
+msgid "projects_title"
+msgstr "Projets"
+
+msgid "create_project"
+msgstr "Créer un projet"
+
+msgid "project_name"
+msgstr "Nom du projet"
+
+msgid "project_description"
+msgstr "Description du projet"
+
+msgid "delete_project"
+msgstr "Supprimer le projet"
+
+msgid "confirm_delete_project"
+msgstr "Voulez-vous vraiment supprimer ce projet ?"
+
+# Databases
+msgid "databases_title"
+msgstr "Bases de données"
+
+msgid "create_database"
+msgstr "Créer une base de données"
+
+msgid "database_name"
+msgstr "Nom de la base de données"
+
+msgid "api_password"
+msgstr "Mot de passe API"
+
+msgid "optional"
+msgstr "optionnel"
+
+msgid "generate_password"
+msgstr "Générer un mot de passe"
+
+msgid "change_password"
+msgstr "Changer le mot de passe"
+
+msgid "remove_password"
+msgstr "Supprimer le mot de passe"
+
+msgid "confirm_remove_password"
+msgstr "Voulez-vous vraiment supprimer le mot de passe ?"
+
+msgid "password_removed"
+msgstr "Mot de passe supprimé"
+
+msgid "delete_database"
+msgstr "Supprimer la base de données"
+
+msgid "confirm_delete_database"
+msgstr "Voulez-vous vraiment supprimer cette base de données ?"
+
+msgid "compress"
+msgstr "Compresser"
+
+msgid "compress_database"
+msgstr "Compresser la base de données"
+
+msgid "compress_recommended"
+msgstr "Compression recommandée"
+
+msgid "confirm_compress_database"
+msgstr "Voulez-vous vraiment compresser cette base de données ?"
+
+msgid "compressing"
+msgstr "Compression en cours"
+
+msgid "compress_success"
+msgstr "Base de données compressée avec succès"
+
+msgid "compress_no_gain"
+msgstr "Aucun gain d'espace"
+
+msgid "compress_grew"
+msgstr "La taille a augmenté"
+
+msgid "write_protection"
+msgstr "Protection en écriture (lecture seule)"
+
+msgid "write_protection_on"
+msgstr "Protection en écriture activée"
+
+msgid "write_protection_off"
+msgstr "Protection en écriture désactivée"
+
+msgid "write_protection_hint"
+msgstr "Cette base de données est protégée en écriture (lecture seule). Les opérations d'écriture sont bloquées."
+
+msgid "external_access"
+msgstr "Protection d'accès externe"
+
+msgid "external_access_on"
+msgstr "Accès externe activé"
+
+msgid "external_access_off"
+msgstr "Accès externe désactivé"
+
+msgid "external_access_hint"
+msgstr "L'accès externe aux fichiers est désactivé pour cette base de données. Les opérations sur fichiers comme COPY, read_csv_auto(), read_parquet(), read_json_auto(), read_text() et ATTACH sont bloquées."
+
+# SQL Editor
+msgid "sql_editor"
+msgstr "Éditeur SQL"
+
+msgid "execute_query"
+msgstr "Exécuter la requête"
+
+msgid "query_result"
+msgstr "Résultat de la requête"
+
+msgid "no_results"
+msgstr "Aucun résultat"
+
+msgid "rows_affected"
+msgstr "lignes affectées"
+
+msgid "row_inserted"
+msgstr "%d ligne insérée"
+
+msgid "rows_inserted"
+msgstr "%d lignes insérées"
+
+msgid "row_updated"
+msgstr "%d ligne mise à jour"
+
+msgid "rows_updated"
+msgstr "%d lignes mises à jour"
+
+msgid "row_deleted"
+msgstr "%d ligne supprimée"
+
+msgid "rows_deleted"
+msgstr "%d lignes supprimées"
+
+msgid "query_executed"
+msgstr "Requête exécutée"
+
+msgid "query_history"
+msgstr "Historique des requêtes"
+
+msgid "sql_editor_hint"
+msgstr "Alt+Entrée pour exécuter, Alt+Haut/Bas pour l'historique"
+
+msgid "no_history"
+msgstr "Aucun historique"
+
+msgid "row_returned"
+msgstr "%d ligne retournée"
+
+msgid "rows_returned"
+msgstr "%d lignes retournées"
+
+msgid "execution_time"
+msgstr "Temps d'exécution"
+
+# Tables
+msgid "tables"
+msgstr "Tables"
+
+msgid "columns"
+msgstr "Colonnes"
+
+msgid "rows"
+msgstr "Lignes"
+
+msgid "import_file"
+msgstr "Importer un fichier"
+
+msgid "export_file"
+msgstr "Exporter un fichier"
+
+# Errors
+msgid "error"
+msgstr "Erreur"
+
+msgid "success"
+msgstr "Succès"
+
+msgid "not_found"
+msgstr "Introuvable"
+
+msgid "permission_denied"
+msgstr "Permission refusée"
+
+msgid "server_error"
+msgstr "Erreur serveur"
+
+# Actions
+msgid "save"
+msgstr "Enregistrer"
+
+msgid "cancel"
+msgstr "Annuler"
+
+msgid "delete"
+msgstr "Supprimer"
+
+msgid "edit"
+msgstr "Modifier"
+
+msgid "create"
+msgstr "Créer"
+
+msgid "close"
+msgstr "Fermer"
+
+msgid "confirm"
+msgstr "Confirmer"
+
+# Language selector
+msgid "language"
+msgstr "Langue"
+
+msgid "english"
+msgstr "Anglais"
+
+msgid "german"
+msgstr "Allemand"
+
+msgid "french"
+msgstr "Français"
+
+# Additional UI strings
+msgid "navigation"
+msgstr "Navigation"
+
+msgid "online"
+msgstr "En ligne"
+
+msgid "offline"
+msgstr "Hors ligne"
+
+msgid "no_projects_found"
+msgstr "Aucun projet trouvé"
+
+msgid "select_database"
+msgstr "Sélectionner une base de données"
+
+msgid "sql_queries"
+msgstr "Requêtes SQL"
+
+msgid "sql_upload"
+msgstr "Import SQL"
+
+msgid "execute_upload"
+msgstr "Exécuter l'import"
+
+msgid "drop_sql_file"
+msgstr "Déposer un fichier SQL ici"
+
+msgid "only_sql_allowed"
+msgstr "Seuls les fichiers .sql sont autorisés"
+
+msgid "file_too_large"
+msgstr "Fichier trop volumineux"
+
+msgid "file_loaded"
+msgstr "Fichier chargé"
+
+msgid "no_file_loaded"
+msgstr "Aucun fichier chargé"
+
+msgid "reserved_name"
+msgstr "Nom réservé"
+
+msgid "statement_executed"
+msgstr "%d instruction exécutée"
+
+msgid "statements_executed"
+msgstr "%d instructions exécutées"
+
+# Browse
+msgid "browse"
+msgstr "Parcourir"
+
+msgid "database_objects"
+msgstr "Objets de la base de données"
+
+msgid "table"
+msgstr "Table"
+
+msgid "view"
+msgstr "Vue"
+
+msgid "index"
+msgstr "Index"
+
+msgid "sequence"
+msgstr "Séquence"
+
+msgid "macro"
+msgstr "Macro"
+
+msgid "views"
+msgstr "Vues"
+
+msgid "indexes"
+msgstr "Index"
+
+msgid "sequences"
+msgstr "Séquences"
+
+msgid "macros"
+msgstr "Macros"
+
+msgid "no_data_found"
+msgstr "Aucune donnée trouvée"
+
+msgid "showing_rows"
+msgstr "Affichage des lignes"
+
+msgid "all_rows_shown"
+msgstr "Toutes les lignes affichées"
+
+msgid "total_rows"
+msgstr "Total des lignes"
+
+msgid "updated"
+msgstr "Mis à jour"
+
+msgid "invalid_value"
+msgstr "Valeur invalide"
+
+msgid "duckdb_fk_note"
+msgstr "Remarque : DuckDB peut signaler des erreurs de contrainte lors de la mise à jour de tables avec des relations de clé étrangère."
+
+# Import/Export
+msgid "import_export"
+msgstr "Import/Export"
+
+msgid "csv_import"
+msgstr "Import CSV"
+
+msgid "csv_export"
+msgstr "Export CSV"
+
+msgid "drop_file"
+msgstr "Déposer un fichier ici"
+
+msgid "table_name"
+msgstr "Nom de la table"
+
+msgid "table_name_required"
+msgstr "Nom de table requis"
+
+msgid "select_table"
+msgstr "Sélectionner une table"
+
+msgid "importing"
+msgstr "Importation"
+
+msgid "exporting"
+msgstr "Exportation"
+
+msgid "import_success"
+msgstr "Import %s réussi"
+
+msgid "export_success"
+msgstr "Export %s réussi"
+
+msgid "execute_import"
+msgstr "Exécuter l'import"
+
+msgid "execute_export"
+msgstr "Exécuter l'export"
+
+msgid "import"
+msgstr "Importer"
+
+msgid "export"
+msgstr "Exporter"
+
+msgid "format"
+msgstr "Format"
+
+msgid "import_hint"
+msgstr "Importez des fichiers CSV, Parquet ou JSON"
+
+# Trash
+msgid "trash"
+msgstr "Corbeille"
+
+msgid "trash_title"
+msgstr "Corbeille"
+
+msgid "project"
+msgstr "Projet"
+
+msgid "empty_trash"
+msgstr "Vider la corbeille"
+
+msgid "confirm_empty_trash"
+msgstr "Voulez-vous vraiment vider la corbeille ?"
+
+msgid "trash_empty"
+msgstr "La corbeille est vide"
+
+msgid "trash_emptied"
+msgstr "Corbeille vidée"
+
+msgid "moved_to_trash"
+msgstr "Déplacé vers la corbeille"
+
+msgid "restore"
+msgstr "Restaurer"
+
+msgid "restore_success"
+msgstr "Restauré avec succès"
+
+msgid "restore_conflict_db"
+msgstr "Conflit de base de données lors de la restauration"
+
+msgid "restore_conflict_project"
+msgstr "Conflit de projet lors de la restauration"
+
+msgid "restore_conflict_hint"
+msgstr "Un objet du même nom existe déjà. Écraser ?"
+
+msgid "overwrite"
+msgstr "Écraser"
+
+msgid "deleted_at"
+msgstr "Supprimé le"
+
+msgid "delete_permanently"
+msgstr "Supprimer définitivement"
+
+msgid "confirm_delete_permanently_db"
+msgstr "Supprimer définitivement cette base de données ?"
+
+msgid "confirm_delete_permanently_project"
+msgstr "Supprimer définitivement ce projet ?"
+
+msgid "confirm_delete_permanently_hint"
+msgstr "Cette action est irréversible."
+
+msgid "deleted_permanently"
+msgstr "Supprimé définitivement"
+
+msgid "italian"
+msgstr "Italien"
+
+msgid "spanish"
+msgstr "Espagnol"
+
+msgid "keyboard_shortcuts"
+msgstr "Raccourcis clavier"
+
+msgid "shortcut_history_previous"
+msgstr "Requête précédente de l'historique"
+
+msgid "shortcut_history_next"
+msgstr "Requête suivante de l'historique"
+
+msgid "select_object_to_view"
+msgstr "Sélectionnez un objet pour afficher ses détails."
+
+msgid "no_database_objects_found"
+msgstr "Aucun objet de base de données trouvé"
+
+msgid "no_rows_found"
+msgstr "Aucune ligne trouvée"
+
+msgid "no_projects_hint"
+msgstr "Créez un projet pour commencer."
+
+msgid "no_export_tables"
+msgstr "Aucune table disponible pour l'exportation."

@@ -8,8 +8,6 @@
 #  Copyright (c) 2026 autumo GmbH. Licensed under AGPLv3.
 # =============================================================================
 
-version: "1.0.0"
-icon: "icon.svg"
 auth:
   jwt_algorithm: HS256
   jwt_expire_minutes: 60

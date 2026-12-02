@@ -48,8 +48,16 @@ def apply_dark_theme():
 
 
 def do_logout():
-    """Clear user session and redirect to the login page."""
+    """Clear user session and redirect to the login page.
+
+    Preserves the explicit language preference, but clears all other
+    user-storage data (auth token, username, flash, etc.) to avoid
+    keeping an authenticated session cache.
+    """
+    language = nicegui_app.storage.user.get("language")
     nicegui_app.storage.user.clear()
+    if language:
+        nicegui_app.storage.user["language"] = language
     ui.navigate.to("/login")
 
 
@@ -91,14 +99,32 @@ def make_header(_, page_title: str = ""):
             if ctx.icon:
                 ui.html(
                     f'<img src="/static/{ctx.icon}" alt="icon" '
-                    f'style="height:28px; vertical-align:middle;">'
+                    f'style="height:40px; vertical-align:middle; filter: drop-shadow(2px 3px 5px rgba(0, 0, 0, 0.85)) drop-shadow(-0.5px 3px 4px rgba(0, 0, 0, 0.7));">'
                 )
             ui.label(title_text).classes("text-h5 text-bold").style(
                 f"color: {YELLOW}"
             )
         ui.space()
-        # -- Menu toggle button (right-aligned)
-        with ui.row().classes("items-center gap-4"):
+        # -- Language selector + menu toggle button (right-aligned)
+        with ui.row().classes("items-center gap-2"):
+            from webduck.i18n import get_language_name, get_supported_languages
+
+            with ui.button().props("flat round").style("width: 36px; height: 36px; min-height: 36px;"):
+                ui.icon("language").style("color: #888888 !important;")
+                with ui.menu().props('anchor="bottom right" self="top right"').style(
+                    "background: #1E1E1E; border: 1px solid #333333;"
+                ):
+                    for code in get_supported_languages():
+                        lang_code = code
+
+                        def _set_lang(c=lang_code):
+                            nicegui_app.storage.user["language"] = c
+                            ui.navigate.reload()
+
+                        ui.menu_item(get_language_name(code), on_click=_set_lang).style(
+                            "color: #E0E0E0;"
+                        )
+
             ui.button(
                 icon="menu",
                 on_click=lambda: _drawer.toggle() if _drawer else None
@@ -179,7 +205,7 @@ def make_footer(_):
                     '<img src="/static/footer-logo.png" style="height: 16px; width: auto; filter: brightness(0.65);">'
                 )
                 ui.html(
-                    f'<span style="color: #666; font-size: 0.9em;">'
+                    f'<span style="color: #666; font-size: 0.9em; margin-left: -2px;">'
                     f'&copy; 2026 <a href="{AUTUMO_URL}" target="_blank" '
                     f'style="color: #666; text-decoration: none;">autumo GmbH</a>'
                     f' &mdash; Licensed under AGPLv3'
