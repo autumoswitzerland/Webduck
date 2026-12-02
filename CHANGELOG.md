@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.1.0] - 2026-12-01
 
+This release was triggered by a security issue reported by [Chryui](http://github.com/Cherry7593):
+WebDuck did not provide a per-database control for DuckDB external file/URL
+access. SQL file operations could therefore be used where external access should
+not be allowed. WebDuck 2.1.0 adds an external access lock: existing databases
+keep their legacy behavior unless explicitly changed, while new and newly
+discovered databases are locked by default. The lock can be managed in the GUI
+and via the admin API.
+
 ### Added
 - **Per-database external access lock**: Each database can block DuckDB external
   file/URL access independently of write protection. The setting is stored in
