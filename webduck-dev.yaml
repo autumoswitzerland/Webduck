@@ -1,0 +1,32 @@
+# =============================================================================
+#  WebDuck — Configuration
+#  ---------------------------------------------------------------------------
+#  DuckDB-as-a-Service server with REST API and Web UI.
+#  Edit this file to configure server, authentication, and logging.
+#  Initialize with: webduck init
+#
+#  Copyright (c) 2026 autumo GmbH. Licensed under AGPLv3.
+# =============================================================================
+
+auth:
+  jwt_algorithm: HS256
+  jwt_expire_minutes: 60
+  jwt_secret: nWswQxaEG2u3t4QNFZrVO0QsTeqhmyB5asQNPnYf9yPRVZYOCp1-jZ_Q8_-yMb2D
+logging:
+  file:
+    enabled: true                 # WebDuck file logger (webduck.log)
+    level: error                  # debug | info | warning | error
+    max_files: 5                  # Rotated log files to keep
+    max_size_mb: 10               # Max size per log file
+    query_log: false              # Log every SQL query
+    log_dir: log                  # Log directory (empty = data_dir)
+  console:
+    enabled: true                 # Python logger StreamHandler (stderr)
+    access_log: true              # Uvicorn access log
+    level: info                   # Uvicorn log level
+server:
+  data_dir: data
+  host: 0.0.0.0
+  port: 8998
+  max_upload_mb: 256              # Max upload file size in MB
+  import_export_root: ""          # Allowed root for REST server-path import/export; empty = data_dir

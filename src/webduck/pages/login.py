@@ -119,7 +119,7 @@ def register():
                     ui.button(
                         _("login_button"), on_click=handle_login
                     ).classes("w-full").props("unelevated").style(
-                        "background: #186078 !important; color: #FFFFFF !important;"
+                        "background: #186078 !important; color: #FFFFFF !important; border-radius: 8px;"
                     )
 
                     lang_options = {
@@ -136,8 +136,15 @@ def register():
                             ),
                             ui.navigate.reload(),
                         ),
-                    ).classes("w-full").props(
-                        "outlined dense hide-bottom-space"
+                    ).classes("w-full login-lang-select").props(
+                        'outlined dense hide-bottom-space popup-content-class="login-lang-popup"'
+                    )
+                    ui.add_css(
+                        ".login-lang-select .q-field__control {"
+                        " border-radius: 8px !important;"
+                        " background: #272727 !important;"
+                        " }"
+                        ".login-lang-popup { border-radius: 8px !important; overflow: hidden !important; }"
                     )
 
             # -- Copyright line below the login card
