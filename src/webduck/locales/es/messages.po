@@ -551,3 +551,6 @@ msgstr "Cree un proyecto para comenzar."
 
 msgid "no_export_tables"
 msgstr "No hay tablas disponibles para exportar."
+
+msgid "theme"
+msgstr "Tema"

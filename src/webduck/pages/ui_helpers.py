@@ -36,12 +36,19 @@ def _toggle_drawer() -> None:
 
 
 def apply_dark_theme():
-    """Enable Quasar dark mode.
+    """Enable Quasar dark mode and apply the active UI theme.
 
     The global dark-theme CSS is loaded once at application startup from
     src/webduck/static/webduck.css via ui.add_css(..., shared=True).
+    The selected color theme (violet/gray) is stored in user storage.
     """
     ui.dark_mode(True)
+    theme = nicegui_app.storage.user.get("theme", "violet")
+    if theme not in ("violet", "gray"):
+        theme = "violet"
+    ui.run_javascript(
+        f"document.documentElement.setAttribute('data-theme', '{theme}');"
+    )
 
 
 def do_logout():
@@ -90,7 +97,7 @@ def make_header(_, page_title: str = ""):
     if page_title:
         title_text += f" — {page_title}"
 
-    with ui.header().classes("bg-[#1a1a1a] items-center"):
+    with ui.header().classes("wd-header-bar items-center"):
         # -- Title row: optional icon + "WebDuck vX.Y.Z — Page Title"
         with ui.row().classes("items-center gap-2"):
             if ctx.icon:
@@ -119,6 +126,19 @@ def make_header(_, page_title: str = ""):
                             "wd-lang-menu-item"
                         )
 
+            def _toggle_theme():
+                current = nicegui_app.storage.user.get("theme", "violet")
+                new_theme = "gray" if current == "violet" else "violet"
+                nicegui_app.storage.user["theme"] = new_theme
+                ui.run_javascript(
+                    f"document.documentElement.setAttribute('data-theme', '{new_theme}');"
+                )
+
+            with ui.button(on_click=_toggle_theme).props("flat round").classes("wd-lang-btn").tooltip(
+                _("theme")
+            ):
+                ui.icon("palette").classes("wd-text-muted-icon")
+
             ui.button(
                 icon="menu",
                 on_click=_toggle_drawer,
@@ -134,7 +154,7 @@ def make_drawer(_):
     storage so the header menu button toggles this client's drawer
     (see ``_toggle_drawer``).
     """
-    with ui.left_drawer().classes("bg-[#1a1a1a]").props("bordered width=200") as drawer:
+    with ui.left_drawer().classes("wd-drawer-bar").props("bordered width=200") as drawer:
 
         """
         ui.item_label(_("navigation")).classes(

@@ -53,8 +53,8 @@ TEXT_DIM = "#999999"         # secondary / muted text
 TEXT_PLACEHOLDER = "#666666" # input placeholders
 
 # Background colors
-BG_DARK = "#121212"          # main page background
-BG_CARD = "#1E1E1E"          # card / panel surfaces
+BG_DARK = "#12121a"          # main page background
+BG_CARD = "#1e1e26"          # card / panel surfaces
 
 # Border colors
 BORDER = "#333333"           # general borders

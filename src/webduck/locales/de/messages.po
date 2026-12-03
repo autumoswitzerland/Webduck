@@ -564,3 +564,6 @@ msgstr "Erstellen Sie ein Projekt, um loszulegen."
 
 msgid "no_export_tables"
 msgstr "Keine Tabellen für den Export verfügbar."
+
+msgid "theme"
+msgstr "Farbschema"

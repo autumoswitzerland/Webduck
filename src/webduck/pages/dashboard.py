@@ -222,12 +222,14 @@ def register():
             # Grafana-style live line chart: accesses per 2s over 60s.
             bucket_seconds = 2.0
             labels = _traffic_labels(bucket_seconds)
+            _chart_theme = nicegui_app.storage.user.get("theme", "violet")
+            _tooltip_bg = "#1c1c24" if _chart_theme == "violet" else "#1c1c1c"
             chart = ui.echart(
                 {
                     "backgroundColor": "transparent",
                     "tooltip": {
                         "trigger": "axis",
-                        "backgroundColor": "#1c1c1c",
+                        "backgroundColor": _tooltip_bg,
                         "borderColor": "#333333",
                         "borderWidth": 1,
                         "textStyle": {
