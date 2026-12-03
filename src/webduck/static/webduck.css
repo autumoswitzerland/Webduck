@@ -1,0 +1,513 @@
+/* ============================================================
+   WebDuck – centralized stylesheet
+   Single source of truth for UI styles. Loaded via ui.add_css with file content.
+   Comments in English. One design (no multiple themes).
+   ============================================================ */
+
+/* ===================== GLOBAL / BASE ===================== */
+/* Root/layout defaults, base typography, shared containers, common utilities.
+   Migrated from main.py _DARK_CSS (previously injected via ui.add_head_html). */
+
+body {
+    background: #121212 !important;
+    color: #E0E0E0 !important;
+}
+html {
+    font-size: 110%;
+}
+* {
+    box-shadow: none !important;
+}
+.q-page {
+    padding-top: 6px !important;
+}
+.q-card {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+}
+.q-card .q-card {
+    background: #1c1c1c;
+    border-color: #2a2a2a;
+}
+.q-item__label {
+    color: #E0E0E0 !important;
+}
+.q-field__label {
+    color: #FFC107 !important;
+}
+.q-field__control:before {
+    border-color: #333 !important;
+}
+.q-field__native::placeholder {
+    color: #777 !important;
+    opacity: 1 !important;
+}
+.q-field__control {
+    background: #1e1e1e !important;
+}
+.q-menu {
+    background: #333 !important;
+}
+.q-table {
+    color: #E0E0E0 !important;
+}
+.q-table thead tr th {
+    color: #FFD54F !important;
+}
+.q-drawer {
+    background: #1a1a1a !important;
+}
+.q-header {
+    border-bottom: 1px solid #2a2a2a !important;
+}
+.q-drawer .q-item {
+    padding: 4px 12px !important;
+    margin: 1px 0 !important;
+    border-radius: 6px !important;
+    min-height: 32px !important;
+}
+.q-drawer .q-item:hover,
+.q-drawer .q-item:focus {
+    border-radius: 6px !important;
+}
+.q-btn {
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+.q-btn--flat .q-btn__content {
+    color: #E0E0E0 !important;
+}
+.q-btn--flat.wd-icon-blue .q-btn__content {
+    color: #5898d4 !important;
+}
+.q-btn--flat.wd-icon-red .q-btn__content {
+    color: #F44336 !important;
+}
+.q-btn--flat.wd-icon-amber .q-btn__content {
+    color: #FFC107 !important;
+}
+.q-btn--outline {
+    border-color: #555 !important;
+}
+.q-separator {
+    display: none !important;
+}
+.q-tree__icon {
+    color: #d0d0d0 !important;
+}
+.q-query-history {
+    background: #282828 !important;
+}
+.q-query-history .q-expansion-item__content {
+    background: #232323 !important;
+}
+.query-history-entry {
+    cursor: pointer;
+    color: #E0E0E0;
+    font-size: 0.85em;
+    white-space: nowrap;
+    padding: 0.2rem 0.2rem 0.2rem 0.2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-radius: 4px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.query-history-entry:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+.text-caption {
+    color: #999999 !important;
+}
+.text-negative {
+    color: #f64337 !important;
+    font-weight: bold !important;
+}
+.nicegui-error-popup {
+    border-radius: 12px !important;
+    border: 1px solid #444 !important;
+    background-color: #1E1E1E !important;
+    color: #E0E0E0 !important;
+}
+.border-button.q-btn--outline:before {
+    border-color: #333333 !important;
+    background-color: #282828 !important;
+}
+.q-tooltip {
+    background: #1a1a1a !important;
+    color: #c0c0c0 !important;
+    font-size: 0.85rem !important;
+    border: 1px solid #333 !important;
+    border-radius: 6px !important;
+}
+
+/* ===================== SHARED COMPONENTS ===================== */
+/* Reusable pieces across tabs: header/logo/footer helpers, shared buttons/cards/tables/forms,
+   common icon alignment helpers if reused. */
+
+/* Vertical separator fix (previously injected via ui.add_css in apply_dark_theme). */
+.q-separator--vertical.nicegui-separator {
+    width: 1px !important;
+}
+
+/* Common text/color helpers */
+.wd-text-yellow { color: #FFD54F !important; }
+.wd-text-yellow-light { color: #FFE082 !important; }
+.wd-text-dim { color: #999999 !important; }
+.wd-text-soft { color: #E0E0E0 !important; }
+.wd-text-error { color: #f64337 !important; }
+.wd-text-success { color: #66BB6A !important; }
+.wd-text-nav { color: #BBBBBB !important; }
+.wd-text-muted-icon { color: #888888 !important; }
+.wd-text-hint { color: #888; font-size: 0.9em; }
+.wd-text-footer-meta { color: #666; font-size: 0.9em; }
+.wd-text-username { color: #806002; font-size: 0.9em; }
+
+/* Header */
+.wd-header-logo {
+    height: 40px;
+    vertical-align: middle;
+    filter: drop-shadow(2px 3px 5px rgba(0, 0, 0, 0.85)) drop-shadow(-0.5px 3px 4px rgba(0, 0, 0, 0.7));
+}
+.wd-header-title { color: #FFD54F; }
+.wd-lang-btn { width: 36px; height: 36px; min-height: 36px; }
+.wd-lang-menu {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+}
+.wd-lang-menu-item { color: #E0E0E0; }
+
+/* Drawer */
+.wd-drawer-nav-item { color: #BBBBBB; }
+.wd-drawer-nav-icon { color: #BBBBBB; }
+.wd-drawer-ext-link { color: #2296f3; text-decoration: none; }
+.wd-drawer-ext-icon { color: #2296f3; }
+.wd-drawer-logout { color: #f54336; }
+.wd-drawer-logout-icon { color: #f54336; }
+
+/* Footer */
+.wd-footer { border-top: 0.9px solid #0c2736; }
+.wd-footer-logo {
+    height: 16px;
+    width: auto;
+    filter: brightness(0.65);
+}
+.wd-footer-text {
+    color: #666;
+    font-size: 0.9em;
+    margin-left: -2px;
+}
+.wd-footer-link {
+    color: #666;
+    font-size: 0.9em;
+    text-decoration: none;
+}
+.wd-footer-link:hover {
+    color: #444;
+}
+.wd-footer-separator {
+    color: #444;
+    font-size: 0.9em;
+}
+.wd-footer-sep-pipe { color: #444; }
+
+/* Common layout helpers */
+.wd-cursor-pointer { cursor: pointer; }
+.wd-mt-4 { margin-top: 4px; }
+.wd-dialog-card {
+    background: #1E1E1E;
+    border-radius: 12px;
+    padding: 24px 32px;
+}
+.wd-dialog-card-lg {
+    background: #1E1E1E;
+    border-radius: 12px;
+    padding: 32px 48px;
+}
+.wd-subcard {
+    background: #1c1c1c;
+    border-color: #2a2a2a;
+}
+.wd-text-size {
+    color: #888;
+    font-size: 0.75em;
+}
+.wd-text-muted-sm {
+    color: #888;
+}
+.wd-btn-muted { color: #888 !important; }
+.wd-btn-amber { color: #FFD54F !important; }
+.wd-btn-danger { color: #EF5350 !important; }
+.wd-menu-danger { color: #F44336 !important; }
+.wd-hint-centered { color: #999; max-width: 420px; text-align: center; }
+
+/* ===================== TAB: Login ===================== */
+/* Styles migrated from pages/login.py (ui.add_css blocks and inline styles). */
+.wd-login-logo {
+    height: 128px;
+    vertical-align: middle;
+    margin-top: 8px;
+    margin-bottom: 5px;
+    filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.45)) drop-shadow(-0.5px 2px 3px rgba(0, 0, 0, 0.3));
+}
+.wd-login-card {
+    background: #1E1E1E;
+    padding: 20px 24px 20px 24px;
+    border-radius: 14px;
+    min-width: 308px;
+}
+.wd-login-space { height: 0px; }
+.wd-login-username { margin-top: -4px; }
+.wd-login-actions { gap: 18px; padding-bottom: 2px; }
+.wd-login-btn {
+    background: #186078 !important;
+    color: #FFFFFF !important;
+    border-radius: 8px;
+}
+.login-lang-select .q-field__control {
+    border-radius: 8px !important;
+    background: #272727 !important;
+}
+.login-lang-popup {
+    border-radius: 8px !important;
+    overflow: hidden !important;
+}
+.wd-login-footer-logo {
+    width: 16px;
+    height: auto;
+    filter: brightness(0.65);
+    position: relative;
+    top: -1px;
+}
+
+/* ===================== TAB: Dashboard ===================== */
+/* Styles migrated from pages/dashboard.py (ui.add_css blocks and inline styles). */
+@media (max-width: 639px) {
+    .wd-stat-card {
+        height: 155px !important;
+    }
+}
+.dash-table tbody td {
+    border-bottom: 1px solid #333333 !important;
+}
+.dash-table thead th {
+    border-bottom: 1px solid #333333 !important;
+}
+.wd-dashboard-separator {
+    margin: 0 10px;
+}
+.wd-stat-card-base {
+    background: #1c1c1c;
+    border: 1px solid #333;
+    border-radius: 12px;
+    height: 179px;
+    padding-top: 15px;
+    padding-bottom: 12px;
+}
+.wd-stat-card-clickable {
+    cursor: pointer;
+}
+.wd-stat-card-inner {
+    transform: translateY(4px);
+    gap: 15px;
+}
+.wd-dashboard-footer-wrap { color: #999999; }
+.wd-traffic-chart { height: 240px; }
+.dash-table { border-color: #333333 !important; }
+
+/* ===================== TAB: Query ===================== */
+/* Styles migrated from pages/query.py (ui.add_css block and inline styles). */
+.q-query-history .q-item__section--avatar .q-icon {
+    color: #888888 !important;
+}
+.q-query-history .q-expansion-item__content {
+    border-radius: 0 0 8px 8px;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+.wd-sql-drop-zone {
+    border: 2px dashed #444;
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+    color: #888;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+.wd-sql-file-input {
+    display: none;
+}
+.wd-sql-file-info {
+    margin-top: 8px;
+    font-size: 0.9em;
+}
+.wd-sql-drop-zone-active {
+    border-color: #FFD54F !important;
+    background: #1a1a1a !important;
+}
+.wd-sql-drop-zone-disabled {
+    pointer-events: none;
+    opacity: 0.4;
+    border-color: #666 !important;
+    cursor: default;
+}
+.wd-shortcut-key {
+    color: #FFD54F;
+    font-family: monospace;
+    min-width: 90px;
+}
+.wd-shortcuts-card {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+    min-width: 300px;
+}
+.wd-query-history-panel {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+    border-radius: 8px;
+}
+.wd-query-history-expansion {
+    border-radius: 8px;
+    overflow: hidden;
+}
+.wd-history-item-row {
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+.wd-history-item-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.wd-history-delete-btn { color: #888888; }
+.wd-upload-progress-label { color: #E0E0E0; font-size: 1.1em; }
+.wd-fs-85 { font-size: 0.85em; }
+.wd-upload-progress-card {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+    min-width: 300px;
+}
+.wd-upload-progress-bar { color: #FFD54F; }
+
+/* ===================== TAB: Projects ===================== */
+/* Styles migrated from pages/projects.py (inline icon/SVG/layout tweaks). */
+.wd-icon-middle {
+    vertical-align: middle;
+}
+.wd-drag-handle {
+    vertical-align: middle;
+    cursor: grab;
+}
+.wd-dragging {
+    opacity: 0.4;
+}
+.wd-drag-over {
+    border-top: 2px solid #FFD54F !important;
+}
+
+/* ===================== TAB: Browse ===================== */
+/* Styles migrated from pages/browse.py (ui.add_css blocks). */
+.wd-browse-container {
+    container-type: inline-size;
+}
+.wd-browse-split {
+    flex-wrap: nowrap !important;
+}
+/* 1180px desired content area minus ~48px nicegui-content horizontal padding. */
+@container (max-width: 1130px) {
+    .wd-browse-split {
+        flex-direction: column !important;
+    }
+    .wd-browse-split .wd-browse-tree {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+    }
+    .wd-browse-split .wd-browse-result {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+    }
+}
+.q-table tbody td:hover {
+    background: rgba(255,213,79,0.1) !important;
+}
+.q-table.wd-editable tbody td:hover {
+    cursor: pointer;
+}
+.wd-browse-header { color: #FFD54F; }
+.wd-browse-card {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+}
+.wd-browse-tree-card {
+    flex: 0 0 20% !important;
+    min-height: 200px;
+}
+.wd-browse-result-card {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+}
+.wd-browse-cell-dialog {
+    background: #1E1E1E;
+    min-width: 320px;
+}
+.wd-browse-table-scroll {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+.wd-browse-status { color: #999999; }
+.wd-browse-col-header { color: #FFE082; }
+.wd-browse-col-type { color: #888; font-size: 0.8em; }
+.wd-browse-cell-menu {
+    background: #333333;
+    border: 1px solid #444444;
+}
+.wd-browse-sticky-pagination .q-table__bottom {
+    position: sticky;
+    bottom: 0;
+    background: #1E1E1E;
+    z-index: 1;
+}
+
+/* ===================== TAB: Trash ===================== */
+/* Styles migrated from pages/trash.py (inline icon/SVG tweaks). */
+
+/* ===================== TAB: Import / Export ===================== */
+/* Styles migrated from pages/import_export.py (ui.add_css block). */
+.q-uploader__header {
+    background: #1a1a1a !important;
+}
+.q-uploader__list {
+    background: #1a1a1a !important;
+    color: #E0E0E0 !important;
+}
+.q-uploader__list scroll {
+    background: #1a1a1a !important;
+}
+.q-uploader {
+    border: 2px dashed #444 !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+.q-uploader__dnd {
+    background: rgba(255,213,79,0.05) !important;
+    border-color: #FFD54F !important;
+}
+.wd-import-export-hint { color: #999999; }
+.wd-import-progress-card {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+    min-width: 300px;
+}
+.wd-export-dialog-card {
+    background: #1E1E1E;
+    border: 1px solid #333333;
+    min-width: 350px;
+}
+
+/* ===================== TAB: Context (audit) ===================== */
+/* Audit pages/context.py for inline styles/add_css and move rules here if present. */
+
+/* ===================== TAB: User Preferences (audit) ===================== */
+/* Audit pages/user_prefs.py for inline styles/add_css and move rules here if present. */
+
+/* ===================== UTILITIES (optional, sparingly) ===================== */
+/* Only truly repeated tiny helpers; prefer semantic/scoped classes. Do not overbuild. */

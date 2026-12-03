@@ -75,12 +75,12 @@ def register():
         # ── Restore entry with conflict detection ──────────
         # Asks the user before overwriting an existing live project/database.
         def ask_overwrite(result: dict, trash_name: str):
-            with ui.dialog() as dlg, ui.card().classes("items-center gap-4").style("background: #1E1E1E; border-radius: 12px; padding: 24px 32px;"):
+            with ui.dialog() as dlg, ui.card().classes("items-center gap-4 wd-dialog-card"):
                 if result["type"] == "database":
-                    ui.label(_("restore_conflict_db").format(result["database"], result["project"])).style(f"color: {TEXT_SOFT}")
+                    ui.label(_("restore_conflict_db").format(result["database"], result["project"])).classes("wd-text-soft")
                 else:
-                    ui.label(_("restore_conflict_project").format(result["project"])).style(f"color: {TEXT_SOFT}")
-                ui.label(_("restore_conflict_hint")).classes("text-caption").style("color: #999; max-width: 420px; text-align: center;")
+                    ui.label(_("restore_conflict_project").format(result["project"])).classes("wd-text-soft")
+                ui.label(_("restore_conflict_hint")).classes("text-caption wd-hint-centered")
                 with ui.row().classes("gap-2"):
                     ui.button(
                         _("cancel"),
@@ -147,13 +147,13 @@ def register():
                     return
                 with (
                     ui.dialog() as dlg,
-                    ui.card().classes("items-center gap-4").style("background: #1E1E1E; border-radius: 12px; padding: 24px 32px;"),
+                    ui.card().classes("items-center gap-4 wd-dialog-card"),
                 ):
                     if entry["type"] == "database":
-                        ui.label(_("confirm_delete_permanently_db").format(entry["database"], entry["project"])).style(f"color: {TEXT_SOFT}")
+                        ui.label(_("confirm_delete_permanently_db").format(entry["database"], entry["project"])).classes("wd-text-soft")
                     else:
-                        ui.label(_("confirm_delete_permanently_project").format(entry["project"])).style(f"color: {TEXT_SOFT}")
-                    ui.label(_("confirm_delete_permanently_hint")).classes("text-caption").style("color: #999; max-width: 420px; text-align: center;")
+                        ui.label(_("confirm_delete_permanently_project").format(entry["project"])).classes("wd-text-soft")
+                    ui.label(_("confirm_delete_permanently_hint")).classes("text-caption wd-hint-centered")
                     with ui.row().classes("gap-2"):
                         ui.button(
                             _("cancel"),
@@ -184,9 +184,9 @@ def register():
             return do_delete
 
         # ── Page title + empty-trash action ────────────────
-        with ui.card().classes("w-full").style("margin-top: 4px"):
+        with ui.card().classes("w-full wd-mt-4"):
             with ui.row().classes("w-full items-center gap-4"):
-                ui.label(_("trash_title")).classes("text-h5").style(f"color: {YELLOW_LIGHT}")
+                ui.label(_("trash_title")).classes("text-h5 wd-text-yellow-light")
                 ui.space()
 
                 async def empty_trash():
@@ -194,9 +194,9 @@ def register():
                         return
                     with (
                         ui.dialog() as dlg,
-                        ui.card().classes("items-center gap-4").style("background: #1E1E1E; border-radius: 12px; padding: 24px 32px;"),
+                        ui.card().classes("items-center gap-4 wd-dialog-card"),
                     ):
-                        ui.label(_("confirm_empty_trash")).style(f"color: {TEXT_SOFT}")
+                        ui.label(_("confirm_empty_trash")).classes("wd-text-soft")
                         with ui.row().classes("gap-2"):
                             ui.button(
                                 _("cancel"),
@@ -246,11 +246,11 @@ def register():
                         ui.html(
                             '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
                             'stroke="#FFE082" stroke-width="2" stroke-linecap="round" '
-                            'stroke-linejoin="round" style="vertical-align: middle;">'
+                            'stroke-linejoin="round" class="wd-icon-middle">'
                             '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 '
                             '2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
                         )
-                        ui.label(entry["project"]).classes("text-h6").style(f"color: {YELLOW_LIGHT}")
+                        ui.label(entry["project"]).classes("text-h6 wd-text-yellow-light")
                         ui.label(_("project")).classes("text-caption")
                     else:
                         # Database cylinder icon — same visual as the projects page.
@@ -258,40 +258,40 @@ def register():
                             '<svg width="16" height="16" viewBox="0 0 24 24" '
                             'fill="none" stroke="#999" stroke-width="2" '
                             'stroke-linecap="round" stroke-linejoin="round" '
-                            'style="vertical-align: middle;">'
+                            'class="wd-icon-middle">'
                             '<ellipse cx="12" cy="5" rx="9" ry="3"/>'
                             '<path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>'
                             '<path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
                         )
                         ui.label(entry["database"]).classes("text-body1")
-                        ui.label(f"{_('project')}: {entry['project']}").classes("text-caption").style("color: #888;")
+                        ui.label(f"{_('project')}: {entry['project']}").classes("text-caption wd-text-muted-sm")
                     ui.space()
-                    ui.label(_fmt_bytes(entry["size"])).classes("text-caption").style("color: #888; font-size: 0.75em;")
-                    ui.label(f"{_('deleted_at')}: {deleted_at[:16]}").classes("text-caption").style("color: #888; font-size: 0.75em;")
+                    ui.label(_fmt_bytes(entry["size"])).classes("text-caption wd-text-size")
+                    ui.label(f"{_('deleted_at')}: {deleted_at[:16]}").classes("text-caption wd-text-size")
                     ui.button(
                         on_click=restore_entry(entry),
-                    ).props('icon="restore" flat dense').style("color: #FFD54F;").tooltip(_("restore")).props("tooltip-position=top")
+                    ).props('icon="restore" flat dense').classes("wd-btn-amber").tooltip(_("restore")).props("tooltip-position=top")
                     ui.button(
                         on_click=delete_permanently(entry),
-                    ).props('icon="delete_forever" flat dense').style("color: #EF5350;").tooltip(
+                    ).props('icon="delete_forever" flat dense').classes("wd-btn-danger").tooltip(
                         _("delete_permanently")
                     ).props("tooltip-position=top")
 
                 # A trashed project keeps its databases — list them below.
                 if entry["type"] == "project" and entry.get("databases"):
                     with ui.column().classes("q-pl-2 gap-2"):
-                        ui.label(_("databases")).classes("text-caption").style("color: #888;")
+                        ui.label(_("databases")).classes("text-caption wd-text-muted-sm")
                         for db in entry["databases"]:
                             with ui.row().classes("items-center gap-2 q-pl-2"):
                                 ui.html(
                                     '<svg width="14" height="14" viewBox="0 0 24 24" '
                                     'fill="none" stroke="#999" stroke-width="2" '
                                     'stroke-linecap="round" stroke-linejoin="round" '
-                                    'style="vertical-align: middle;">'
+                                    'class="wd-icon-middle">'
                                     '<ellipse cx="12" cy="5" rx="9" ry="3"/>'
                                     '<path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>'
                                     '<path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
                                 )
-                                ui.label(db["name"]).classes("text-body2").style("color: #E0E0E0;")
+                                ui.label(db["name"]).classes("text-body2 wd-text-soft")
                                 ui.space()
-                                ui.label(_fmt_bytes(db["size"])).classes("text-caption").style("color: #888; font-size: 0.75em;")
+                                ui.label(_fmt_bytes(db["size"])).classes("text-caption wd-text-size")

@@ -20,10 +20,6 @@ from nicegui import app as nicegui_app
 from nicegui import ui
 
 from webduck.pages import context as ctx
-from webduck.pages.context import (
-    NAV_COLOR,
-    YELLOW,
-)
 
 # Per-client storage key for the left drawer.  The drawer is created after the
 # header, so the menu button looks it up on click instead of capturing it.  A
@@ -40,21 +36,12 @@ def _toggle_drawer() -> None:
 
 
 def apply_dark_theme():
-    """Enable Quasar dark mode and inject the project-wide dark CSS.
+    """Enable Quasar dark mode.
 
-    Imports the _DARK_CSS block from main.py (which sets the global
-    ``box-shadow: none`` rule, background colors, etc.) and adds a small
-    fix for NiceGUI vertical separators.
+    The global dark-theme CSS is loaded once at application startup from
+    src/webduck/static/webduck.css via ui.add_css(..., shared=True).
     """
-    from webduck.main import _DARK_CSS
     ui.dark_mode(True)
-    ui.add_head_html(_DARK_CSS)
-    # Force vertical separators to 1 px so they don't appear thick in dark mode.
-    ui.add_css('''
-        .q-separator--vertical.nicegui-separator {
-            width: 1px !important;
-        }
-    ''', shared=True)
 
 
 def do_logout():
@@ -108,21 +95,18 @@ def make_header(_, page_title: str = ""):
         with ui.row().classes("items-center gap-2"):
             if ctx.icon:
                 ui.html(
-                    f'<img src="/static/{ctx.icon}" alt="icon" '
-                    f'style="height:40px; vertical-align:middle; filter: drop-shadow(2px 3px 5px rgba(0, 0, 0, 0.85)) drop-shadow(-0.5px 3px 4px rgba(0, 0, 0, 0.7));">'
+                    f'<img src="/static/{ctx.icon}" alt="icon" class="wd-header-logo">'
                 )
-            ui.label(title_text).classes("text-h5 text-bold").style(
-                f"color: {YELLOW}"
-            )
+            ui.label(title_text).classes("text-h5 text-bold wd-header-title")
         ui.space()
         # -- Language selector + menu toggle button (right-aligned)
         with ui.row().classes("items-center gap-2"):
             from webduck.i18n import get_language_name, get_supported_languages
 
-            with ui.button().props("flat round").style("width: 36px; height: 36px; min-height: 36px;"):
-                ui.icon("language").style("color: #888888 !important;")
-                with ui.menu().props('anchor="bottom right" self="top right"').style(
-                    "background: #1E1E1E; border: 1px solid #333333;"
+            with ui.button().props("flat round").classes("wd-lang-btn"):
+                ui.icon("language").classes("wd-text-muted-icon")
+                with ui.menu().props('anchor="bottom right" self="top right"').classes(
+                    "wd-lang-menu"
                 ):
                     for code in get_supported_languages():
                         lang_code = code
@@ -131,8 +115,8 @@ def make_header(_, page_title: str = ""):
                             nicegui_app.storage.user["language"] = c
                             ui.navigate.reload()
 
-                        ui.menu_item(get_language_name(code), on_click=_set_lang).style(
-                            "color: #E0E0E0;"
+                        ui.menu_item(get_language_name(code), on_click=_set_lang).classes(
+                            "wd-lang-menu-item"
                         )
 
             ui.button(
@@ -155,7 +139,7 @@ def make_drawer(_):
         """
         ui.item_label(_("navigation")).classes(
             "text-h6 text-bold q-mb-xs"
-        ).style(f"color: {YELLOW}")
+        ).classes("wd-text-yellow")
         """
 
         # -- Navigation links: each item navigates to its target route.
@@ -169,36 +153,36 @@ def make_drawer(_):
         ]:
             with ui.item(
                 on_click=lambda t=target: ui.navigate.to(t)
-            ).style(f"color: {NAV_COLOR}").props("clickable"):
+            ).classes("wd-drawer-nav-item").props("clickable"):
                 with ui.item_section().props("side"):
-                    ui.icon(icon).style(f"color: {NAV_COLOR}")
+                    ui.icon(icon).classes("wd-drawer-nav-icon")
                 ui.item_section(label)
 
         # -- External link: opens the Swagger/OpenAPI docs in a new tab.
         # Rendered as a real anchor (tag=a) so Safari's popup blocker does
         # not reject the new tab (window.open after a websocket round-trip
         # is not considered a direct user gesture).
-        with ui.item().style(
-            "color: #2296f3; text-decoration: none;"
+        with ui.item().classes(
+            "wd-drawer-ext-link"
         ).props("clickable tag=a href=/docs target=_blank"):
             with ui.item_section().props("side"):
-                ui.icon("api").style("color: #2296f3;")
+                ui.icon("api").classes("wd-drawer-ext-icon")
             ui.item_section("API")
 
         # -- External link: opens the project documentation in a new tab.
-        with ui.item().style(
-            "color: #2296f3; text-decoration: none;"
+        with ui.item().classes(
+            "wd-drawer-ext-link"
         ).props(f"clickable tag=a href={ctx.DOCS_URL} target=_blank"):
             with ui.item_section().props("side"):
-                ui.icon("menu_book").style("color: #2296f3;")
+                ui.icon("menu_book").classes("wd-drawer-ext-icon")
             ui.item_section("Docs")
 
         # -- Logout: clears session and redirects to /login.
         with ui.item(
             on_click=do_logout
-        ).style("color: #f54336;").props("clickable"):
+        ).classes("wd-drawer-logout").props("clickable"):
             with ui.item_section().props("side"):
-                ui.icon("logout").style("color: #f54336;")
+                ui.icon("logout").classes("wd-drawer-logout-icon")
             ui.item_section(_("logout"))
 
     nicegui_app.storage.client[_DRAWER_STORAGE_KEY] = drawer
@@ -210,59 +194,46 @@ def make_footer(_):
     Displays copyright notice, quick links (API, Docs, GitHub, Donate),
     and the currently logged-in username.  All links open in new tabs.
     """
-    from webduck.pages.context import AUTUMO_URL, DONATE_URL, YELLOW_DARKER
-    with ui.footer().classes("bg-[#040d12] items-center").style("border-top: 0.9px solid #0c2736;"):
+    from webduck.pages.context import AUTUMO_URL, DONATE_URL
+    with ui.footer().classes("bg-[#040d12] items-center wd-footer"):
         with ui.row().classes("items-center gap-4 w-full justify-center"):
 
             # -- Copyright block: autumo logo + "© 2026 autumo GmbH — Licensed under AGPLv3"
             with ui.row().classes("items-center gap-1"):
                 ui.html(
-                    '<img src="/static/footer-logo.png" style="height: 16px; width: auto; filter: brightness(0.65);">'
+                    '<img src="/static/footer-logo.png" class="wd-footer-logo">'
                 )
                 ui.html(
-                    f'<span style="color: #666; font-size: 0.9em; margin-left: -2px;">'
-                    f'&copy; 2026 <a href="{AUTUMO_URL}" target="_blank" '
-                    f'style="color: #666; text-decoration: none;">autumo GmbH</a>'
+                    f'<span class="wd-footer-text">'
+                    f'&copy; 2026 <a href="{AUTUMO_URL}" target="_blank" class="wd-footer-link">autumo GmbH</a>'
                     f' &mdash; Licensed under AGPLv3'
                     f'</span>'
                 )
 
-            ui.label("|").style("color: #444;")
+            ui.label("|").classes("wd-footer-separator")
 
             # -- Landing page. Real anchors avoid Safari's popup blocker
             # (window.open after a websocket round-trip is not a gesture).
-            ui.link("Website", "https://webduck.autumo.ch/", new_tab=True).style(
-                "color: #666; font-size: 0.9em; text-decoration: none;"
-            ).on("mouseover", lambda e: e.sender.style("color: #444")).on(
-                "mouseout", lambda e: e.sender.style("color: #666")
-            )
+            ui.link("Website", "https://webduck.autumo.ch/", new_tab=True).classes("wd-footer-link")
 
-            ui.label("|").style("font-size: 0.9em; color: #444;")
+            ui.label("|").classes("wd-footer-separator")
 
             # -- GitHub link: opens the source repository.
             ui.link(
                 "GitHub",
                 "https://github.com/autumoswitzerland/Webduck",
                 new_tab=True,
-            ).style(
-                "color: #666; font-size: 0.9em; text-decoration: none;"
-            ).on("mouseover", lambda e: e.sender.style("color: #444")).on(
-                "mouseout", lambda e: e.sender.style("color: #666")
-            )
+            ).classes("wd-footer-link")
 
-            ui.label("|").style("font-size: 0.9em; color: #444;")
+            ui.label("|").classes("wd-footer-separator")
 
             # -- Donate link: opens the PayPal donation page.
-            ui.link("Donate", DONATE_URL, new_tab=True).style(
-                "color: #666; font-size: 0.9em; text-decoration: none;"
-            ).on("mouseover", lambda e: e.sender.style("color: #444")).on(
-                "mouseout", lambda e: e.sender.style("color: #666")
-            )
+            ui.link("Donate", DONATE_URL, new_tab=True).classes("wd-footer-link")
 
-            ui.label("|").style("font-size: 0.9em; color: #444;")
+            ui.label("|").classes("wd-footer-separator")
 
             # -- Logged-in username display (read from NiceGUI user storage).
             username = nicegui_app.storage.user.get("username", "")
             with ui.row().classes("items-center gap-1"):
-                ui.label(f"{_('username')}:").style("color: #666; font-size: 0.9em;")
-                ui.label(username).style(f"color: {YELLOW_DARKER}; font-size: 0.9em;")
+                ui.label(f"{_('username')}:").classes("wd-text-footer-meta")
+                ui.label(username).classes("wd-text-username")

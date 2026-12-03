@@ -80,9 +80,7 @@ def register():
 
         # -- Project & Database selection card (shared with query page pattern).
         with ui.card().classes("w-full"):
-            ui.label(_("browse")).classes("text-h5").style(
-                f"color: {YELLOW_LIGHT}"
-            )
+            ui.label(_("browse")).classes("text-h5 wd-text-yellow-light")
 
             with ui.row().classes("w-full gap-4"):
                 projects = ctx.storage.list_projects()
@@ -103,8 +101,8 @@ def register():
 
             if not projects:
                 ui.label(_("no_projects_found")).classes(
-                    "text-caption q-mt-sm"
-                ).style(f"color: {TEXT_DIM}")
+                    "text-caption q-mt-sm wd-text-dim"
+                )
 
             def update_databases():
                 """Refresh the database dropdown when the project changes.
@@ -144,28 +142,13 @@ def register():
 
         # ── Tree + Result ──────────────────────────────────────
         # Two-column layout: left = object tree (fixed width), right = result table.
-        # When the content area right of the navigation drawer is 1180 px or
-        # narrower, the cards stack: tree first, object display below.  The
-        # container query measures the actual available width, so it works
-        # independently of the drawer state and browser viewport.
-        ui.add_css(
-            ".wd-browse-container { container-type: inline-size; }"
-            "@container (max-width: 1180px) {"
-            " .wd-browse-split { flex-direction: column !important; }"
-            " .wd-browse-tree { flex: 0 0 auto !important;"
-            " width: 100% !important; }"
-            " .wd-browse-result { flex: 0 0 auto !important;"
-            " width: 100% !important; }"
-            " }"
-        )
+        # Layout rules are in webduck.css (TAB: Browse).
         with ui.element("div").classes(
             "w-full wd-browse-container"
         ):
             with ui.row().classes("w-full q-mt-sm gap-4 wd-browse-split"):
                 tree_container = ui.card().classes(
-                    "col wd-browse-tree"
-                ).style(
-                    f"min-height: 200px; flex: 0 0 {TREE_WIDTH};"
+                    "col wd-browse-tree wd-browse-tree-card"
                 )
                 result_container = ui.card().classes(
                     "col wd-browse-result"
@@ -190,18 +173,16 @@ def register():
                         msg = _("no_projects_found")
                     else:
                         msg = _("select_database")
-                    ui.label(msg).style(f"color: {TEXT_DIM}")
+                    ui.label(msg).classes("wd-text-dim")
                 return
 
             with result_container:
-                ui.label(_("select_object_to_view")).style(
-                    f"color: {TEXT_DIM}"
-                )
+                ui.label(_("select_object_to_view")).classes("wd-text-dim")
 
             with tree_container:
                 ui.label(_("database_objects")).classes(
-                    "text-h6 q-mb-sm"
-                ).style(f"color: {YELLOW}")
+                    "text-h6 q-mb-sm wd-text-yellow"
+                )
 
                 tree_data = {}
 
@@ -267,9 +248,7 @@ def register():
                         }
 
                 if not tree_data:
-                    ui.label(_("no_database_objects_found")).style(
-                        f"color: {TEXT_DIM}"
-                    )
+                    ui.label(_("no_database_objects_found")).classes("wd-text-dim")
                     return
 
                 # Timers for infinite scroll polling and cell-edit detection.
@@ -321,8 +300,8 @@ def register():
                         ui.label(
                             f"{obj_labels.get(obj_type, obj_type)}: {name}"
                         ).classes(
-                            "text-h6 q-mb-sm"
-                        ).style(f"color: {YELLOW}")
+                            "text-h6 q-mb-sm wd-text-yellow"
+                        )
 
                         # ── Tables & Views: paginated row display ─────
                         if obj_type in ("tables", "views"):
@@ -373,9 +352,7 @@ def register():
                             if not res.get("success"):
                                 ui.label(
                                     res.get("error", "")
-                                ).style(
-                                    "color: #f64337"
-                                )
+                                ).classes("wd-text-error")
                                 return
 
                             columns = res.get("columns", [])
@@ -383,9 +360,7 @@ def register():
                             if not columns:
                                 ui.label(
                                     _("no_data_found")
-                                ).style(
-                                    f"color: {TEXT_DIM}"
-                                )
+                                ).classes("wd-text-dim")
                                 return
 
                             # Convert raw rows to dicts keyed by column name.
@@ -401,10 +376,7 @@ def register():
                                 if total > 0
                                 else ""
                             )
-                            status_label = ui.label(st).style(
-                                f"color: {TEXT_DIM}; "
-                                f"font-size: 0.85em;"
-                            )
+                            status_label = ui.label(st).classes("wd-text-dim wd-fs-85")
 
                             # Render the Quasar table with flat bordered style.
                             tbl = ui.table(
@@ -527,8 +499,7 @@ def register():
                                         lastTable
                                         .closest('.q-card')
                                         || lastTable.parentElement;
-                                    c.style.maxHeight = '70vh';
-                                    c.style.overflowY = 'auto';
+                                    c.classList.add('wd-browse-table-scroll');
                                     c.addEventListener(
                                         'scroll', function() {
                                         if (
@@ -559,19 +530,7 @@ def register():
                                 for row in type_res["rows"]:
                                     col_types[row[0]] = row[1]
 
-                            # CSS highlight on cell hover: the yellow background
-                            # marks "clickable" cells on every table (views and
-                            # protected DBs too), but the hand cursor only on
-                            # actually editable tables (see .wd-editable below).
-                            ui.add_css("""
-                                .q-table tbody td:hover {
-                                    background: rgba(255,213,79,0.1)
-                                        !important;
-                                }
-                                .q-table.wd-editable tbody td:hover {
-                                    cursor: pointer;
-                                }
-                            """)
+                            # Hover/clickable styles for table cells are in webduck.css (TAB: Browse).
 
                             # Use the first column as the primary key for UPDATE statements.
                             pk_col = columns[0] if columns else None
@@ -688,14 +647,8 @@ def register():
                                         return
 
                                     with ui.dialog() as dlg, \
-                                            ui.card().style(
-                                                f"background: "
-                                                f"{BG_CARD};"
-                                                " min-width: 320px;"
-                                            ):
-                                        ui.label(cn).style(
-                                            f"color: {YELLOW}"
-                                        )
+                                            ui.card().classes("wd-browse-cell-dialog"):
+                                        ui.label(cn).classes("wd-text-yellow")
                                         inp = ui.input(
                                             value=ov
                                         ).classes("w-full")
@@ -929,9 +882,7 @@ def register():
                                     " = 'macro'"
                                 )
                             else:
-                                ui.label(_("error")).style(
-                                    f"color: {TEXT_DIM}"
-                                )
+                                ui.label(_("error")).classes("wd-text-dim")
                                 return
 
                             res = ctx.storage.execute_query(
@@ -940,7 +891,7 @@ def register():
                             if not res.get("success"):
                                 ui.label(
                                     res.get("error", "")
-                                ).style("color: #f64337")
+                                ).classes("wd-text-error")
                                 return
 
                             columns = res.get("columns", [])
@@ -948,9 +899,7 @@ def register():
                             if not columns:
                                 ui.label(
                                     _("no_data_found")
-                                ).style(
-                                    f"color: {TEXT_DIM}"
-                                )
+                                ).classes("wd-text-dim")
                                 return
 
                             # Flatten list values (e.g. parameter lists) to comma-separated strings.
@@ -988,9 +937,7 @@ def register():
                 ui.tree(
                     list(tree_data.values()),
                     on_select=on_tree_click,
-                ).style(
-                    f"color: {TEXT_SOFT}; font-size: 0.85em;"
-                ).classes("q-tree--dense")
+                ).classes("q-tree--dense wd-text-soft wd-fs-85")
 
         # Rebuild the tree whenever the project or database changes.
         project_select.on_value_change(load_tree)

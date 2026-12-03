@@ -137,16 +137,16 @@ def register():
                 tip.set_text(_("compress_database"))
 
         # ── Page title ─────────────────────────────────────
-        with ui.card().classes("w-full").style("margin-top: 4px"):
+        with ui.card().classes("w-full wd-mt-4"):
             ui.label(_("projects_title")).classes(
-                "text-h5"
-            ).style(f"color: {YELLOW_LIGHT}")
+                "text-h5 wd-text-yellow-light"
+            )
 
         # ── Create project (own card) ──────────────────────
         with ui.card().classes("w-full q-mt-sm"):
             ui.label(_("create_project")).classes(
-                "text-subtitle1 text-bold q-mb-sm"
-            ).style(f"color: {YELLOW}")
+                "text-subtitle1 text-bold q-mb-sm wd-text-yellow"
+            )
             with ui.row().classes("w-full items-center gap-4"):
                 project_name = ui.input(
                     _("project_name")
@@ -207,8 +207,7 @@ def register():
                                 'stroke="#888" stroke-width="2" '
                                 'stroke-linecap="round" '
                                 'stroke-linejoin="round" '
-                                'style="vertical-align: middle; '
-                                'cursor: grab;">'
+                                'class="wd-drag-handle">'
                                 '<circle cx="9" cy="6" r="1"/>'
                                 '<circle cx="15" cy="6" r="1"/>'
                                 '<circle cx="9" cy="12" r="1"/>'
@@ -221,13 +220,13 @@ def register():
                             ui.html(
                                 '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
                                 'stroke="#FFE082" stroke-width="2" stroke-linecap="round" '
-                                'stroke-linejoin="round" style="vertical-align: middle;">'
+                                'stroke-linejoin="round" class="wd-icon-middle">'
                                 '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 '
                                 '2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>'
                             )
                             ui.label(project).classes(
-                                "text-h6"
-                            ).style(f"color: {YELLOW_LIGHT}")
+                                "text-h6 wd-text-yellow-light"
+                            )
                             ui.space()
 
                             try:
@@ -246,13 +245,10 @@ def register():
                                 if not require_user():
                                     return
                                 with ui.dialog() as dlg, ui.card().classes(
-                                    "items-center gap-4"
-                                ).style(
-                                    "background: #1E1E1E; border-radius: 12px; "
-                                    "padding: 24px 32px;"
+                                    "items-center gap-4 wd-dialog-card"
                                 ):
-                                    ui.label(_("confirm_delete_project")).style(
-                                        f"color: {TEXT_SOFT}"
+                                    ui.label(_("confirm_delete_project")).classes(
+                                        "wd-text-soft"
                                     )
                                     with ui.row().classes("gap-2"):
                                         ui.button(
@@ -297,10 +293,7 @@ def register():
                         dbs = ctx.storage.list_databases(project)
                         if dbs:
                             with ui.card().classes(
-                                "w-full q-mt-sm"
-                            ).style(
-                                "background: #1c1c1c; "
-                                "border-color: #2a2a2a"
+                                "w-full q-mt-sm wd-subcard"
                             ):
                                 ui.label(_("databases")).classes(
                                     "text-caption text-bold q-mb-xs"
@@ -317,7 +310,7 @@ def register():
                                             '<svg width="16" height="16" viewBox="0 0 24 24" '
                                             'fill="none" stroke="#999" stroke-width="2" '
                                             'stroke-linecap="round" stroke-linejoin="round" '
-                                            'style="vertical-align: middle;">'
+                                            'class="wd-icon-middle">'
                                             '<ellipse cx="12" cy="5" rx="9" ry="3"/>'
                                             '<path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>'
                                             '<path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
@@ -331,10 +324,7 @@ def register():
                                             _size_label = ui.label(
                                                 _fmt_bytes(_size)
                                             ).classes(
-                                                "text-caption"
-                                            ).style(
-                                                "color: #888; "
-                                                "font-size: 0.75em;"
+                                                "text-caption wd-text-size"
                                             )
                                         # Show a lock icon if this database has an API password set.
                                         # Left-click opens a menu with the option to remove the
@@ -350,14 +340,11 @@ def register():
                                                 if not require_user():
                                                     return
                                                 with ui.dialog() as dlg, ui.card().classes(
-                                                    "items-center gap-4"
-                                                ).style(
-                                                    "background: #1E1E1E; border-radius: 12px; "
-                                                    "padding: 24px 32px;"
+                                                    "items-center gap-4 wd-dialog-card"
                                                 ):
                                                     ui.label(
                                                         _("confirm_remove_password").format(d)
-                                                    ).style(f"color: {TEXT_SOFT}")
+                                                    ).classes("wd-text-soft")
                                                     with ui.row().classes("gap-2"):
                                                         ui.button(
                                                             _("cancel"),
@@ -401,7 +388,7 @@ def register():
                                                     'viewBox="0 0 24 24" fill="none" '
                                                     'stroke="#FFD54F" stroke-width="2" '
                                                     'stroke-linecap="round" stroke-linejoin="round" '
-                                                    'style="vertical-align: middle;">'
+                                                    'class="wd-icon-middle">'
                                                     '<rect x="3" y="11" width="18" height="11" '
                                                     'rx="2" ry="2"/>'
                                                     '<path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
@@ -418,7 +405,7 @@ def register():
                                                         on_click=lambda p=project, d=db_name: (
                                                             remove_pw_confirm(p, d)
                                                         ),
-                                                    ).style("color: #F44336;")
+                                                    ).classes("wd-menu-danger")
                                         ui.space()
 
                                         # Password change dialog: generate or set a new API password.
@@ -428,14 +415,11 @@ def register():
                                             if not require_user():
                                                 return
                                             with ui.dialog() as dlg, ui.card().classes(
-                                                "items-center gap-4"
-                                            ).style(
-                                                "background: #1E1E1E; border-radius: 12px; "
-                                                "padding: 24px 32px;"
+                                                "items-center gap-4 wd-dialog-card"
                                             ):
                                                 ui.label(
                                                     f"{_('api_password')} — {d}"
-                                                ).style(f"color: {YELLOW}")
+                                                ).classes("wd-text-yellow")
                                                 pw_input = ui.input(
                                                     password=True,
                                                     password_toggle_button=True,
@@ -481,7 +465,7 @@ def register():
                                             on_click=change_db_password,
                                         ).props(
                                             'icon="key" flat dense'
-                                        ).style("color: #888;").tooltip(
+                                        ).classes("wd-btn-muted").tooltip(
                                             _("change_password")
                                         ).props("tooltip-position=top")
 
@@ -500,15 +484,11 @@ def register():
                                                 with (
                                                     ui.dialog() as rdlg,
                                                     ui.card().classes(
-                                                        "items-center gap-4"
-                                                    ).style(
-                                                        "background: #1E1E1E; "
-                                                        "border-radius: 12px; "
-                                                        "padding: 24px 32px;"
+                                                        "items-center gap-4 wd-dialog-card"
                                                     ),
                                                 ):
-                                                    ui.label(text).style(
-                                                        f"color: {color}"
+                                                    ui.label(text).classes(
+                                                        "wd-text-soft" if color == TEXT_SOFT else "wd-text-error"
                                                     )
                                                     ui.button(
                                                         _("close"),
@@ -567,16 +547,13 @@ def register():
                                                 if size is not None else "?"
                                             )
                                             with ui.dialog() as dlg, ui.card().classes(
-                                                "items-center gap-4"
-                                            ).style(
-                                                "background: #1E1E1E; border-radius: 12px; "
-                                                "padding: 24px 32px;"
+                                                "items-center gap-4 wd-dialog-card"
                                             ):
                                                 ui.label(
                                                     _("confirm_compress_database").format(
                                                         d, size_label
                                                     )
-                                                ).style(f"color: {TEXT_SOFT}")
+                                                ).classes("wd-text-soft")
                                                 with ui.row().classes("gap-2"):
                                                     ui.button(
                                                         _("cancel"),
@@ -591,19 +568,15 @@ def register():
                                                         dlg.close()
                                                         # Modal spinner while the compaction runs.
                                                         with ui.dialog() as pdlg, ui.card().classes(
-                                                            "items-center gap-4"
-                                                        ).style(
-                                                            f"background: {BG_CARD}; "
-                                                            "border-radius: 12px; "
-                                                            "padding: 32px 48px;"
+                                                            "items-center gap-4 wd-dialog-card-lg"
                                                         ):
                                                             ui.spinner(
                                                                 size="xl", color="amber"
                                                             )
                                                             ui.label(
                                                                 _("compressing")
-                                                            ).style(
-                                                                f"color: {YELLOW_LIGHT}"
+                                                            ).classes(
+                                                                "wd-text-yellow-light"
                                                             )
                                                         pdlg.open()
                                                         try:
@@ -697,7 +670,7 @@ def register():
                                             on_click=compress_db,
                                         ).props(
                                             'icon="compress" flat dense'
-                                        ).style("color: #888;").tooltip(
+                                        ).classes("wd-btn-muted").tooltip(
                                             _("compress_database")
                                         ).props("tooltip-position=top")
                                         # ``tooltip()`` returns the button, not
@@ -761,8 +734,8 @@ def register():
                                         ).props(
                                             'icon="edit_off" flat dense'
                                         ).classes(
-                                            "wd-icon-amber" if _protected else ""
-                                        ).style("color: #888;").tooltip(
+                                            ("wd-icon-amber " if _protected else "") + "wd-btn-muted"
+                                        ).tooltip(
                                             _("write_protection")
                                         ).props("tooltip-position=top")
 
@@ -806,8 +779,8 @@ def register():
                                         ).props(
                                             'icon="public_off" flat dense'
                                         ).classes(
-                                            "" if _external_access_enabled else "wd-icon-amber"
-                                        ).style("color: #888;").tooltip(
+                                            ("" if _external_access_enabled else "wd-icon-amber ") + "wd-btn-muted"
+                                        ).tooltip(
                                             _("external_access")
                                         ).props("tooltip-position=top")
 
@@ -818,13 +791,10 @@ def register():
                                             if not require_user():
                                                 return
                                             with ui.dialog() as dlg, ui.card().classes(
-                                                "items-center gap-4"
-                                            ).style(
-                                                "background: #1E1E1E; border-radius: 12px; "
-                                                "padding: 24px 32px;"
+                                                "items-center gap-4 wd-dialog-card"
                                             ):
-                                                ui.label(_("confirm_delete_database")).style(
-                                                    f"color: {TEXT_SOFT}"
+                                                ui.label(_("confirm_delete_database")).classes(
+                                                    "wd-text-soft"
                                                 )
                                                 with ui.row().classes("gap-2"):
                                                     ui.button(
@@ -886,10 +856,7 @@ def register():
                         # Input for new database name + optional API password
                         # with a random password generator button.
                         with ui.card().classes(
-                            "w-full q-mt-sm"
-                        ).style(
-                            "background: #1c1c1c; "
-                            "border-color: #2a2a2a"
+                            "w-full q-mt-sm wd-subcard"
                         ):
                             ui.label(_("create_database")).classes(
                                 "text-caption text-bold"
@@ -976,8 +943,8 @@ def register():
                     "text-caption"
                 )
                 ui.label(_("no_projects_hint")).classes(
-                    "text-caption"
-                ).style(f"color: {TEXT_DIM}")
+                    "text-caption wd-text-dim"
+                )
 
         # ── Client-side drag & drop reordering ─────────────
         # Injects JavaScript that makes project cards draggable via
@@ -1008,18 +975,18 @@ def register():
 
                     card.addEventListener('dragstart', e => {
                         dragged = card;
-                        card.style.opacity = '0.4';
+                        card.classList.add('wd-dragging');
                         e.dataTransfer.effectAllowed = 'move';
                     });
 
                     card.addEventListener('dragend', () => {
-                        card.style.opacity = '1';
+                        card.classList.remove('wd-dragging');
                         dragged = null;
                         // Clear all drop indicators.
                         parent.querySelectorAll(
                             '.project-card'
                         ).forEach(c => {
-                            c.style.borderTop = '';
+                            c.classList.remove('wd-drag-over');
                         });
                     });
 
@@ -1027,20 +994,19 @@ def register():
                     card.addEventListener('dragover', e => {
                         e.preventDefault();
                         e.dataTransfer.dropEffect = 'move';
-                        card.style.borderTop =
-                            '2px solid #FFD54F';
+                        card.classList.add('wd-drag-over');
                     });
 
                     card.addEventListener(
                         'dragleave', () => {
-                            card.style.borderTop = '';
+                            card.classList.remove('wd-drag-over');
                         }
                     );
 
                     // On drop: reorder DOM nodes, then persist the new order.
                     card.addEventListener('drop', e => {
                         e.preventDefault();
-                        card.style.borderTop = '';
+                        card.classList.remove('wd-drag-over');
                         if (dragged && dragged !== card) {
                             const all = [
                                 ...parent.querySelectorAll(

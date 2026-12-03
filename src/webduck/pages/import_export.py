@@ -74,8 +74,8 @@ def register():
         # Selections are persisted per-user via the user_prefs system.
         with ui.card().classes("w-full"):
             ui.label(_("import_export")).classes(
-                "text-h5"
-            ).style(f"color: {YELLOW_LIGHT}")
+                "text-h5 wd-text-yellow-light"
+            )
 
             with ui.row().classes("w-full gap-4"):
                 projects = ctx.storage.list_projects()
@@ -93,8 +93,8 @@ def register():
 
             if not projects:
                 ui.label(_("no_projects_found")).classes(
-                    "text-caption q-mt-sm"
-                ).style(f"color: {TEXT_DIM}")
+                    "text-caption q-mt-sm wd-text-dim"
+                )
 
             def update_databases():
                 """Refresh the database dropdown when the project changes.
@@ -158,8 +158,8 @@ def register():
         # No WebSocket size limit — files go directly to the server.
         with ui.card().classes("w-full q-mt-sm"):
             ui.label(_("import")).classes(
-                "text-h5"
-            ).style(f"color: {YELLOW_LIGHT}")
+                "text-h5 wd-text-yellow-light"
+            )
 
             table_name_input = ui.input(
                 _("table_name"),
@@ -218,35 +218,12 @@ def register():
             _upload_ref[0] = upload
             update_import_state()
 
-            # Style the QUploader to match our dark theme.
-            ui.add_css("""
-                .q-uploader__header {
-                    background: #1a1a1a !important;
-                }
-                .q-uploader__list {
-                    background: #1a1a1a !important;
-                    color: #E0E0E0 !important;
-                }
-                .q-uploader__list scroll {
-                    background: #1a1a1a !important;
-                }
-                .q-uploader {
-                    border: 2px dashed #444 !important;
-                    border-radius: 8px !important;
-                    box-shadow: none !important;
-                }
-                .q-uploader__dnd {
-                    background: rgba(255,213,79,0.05) !important;
-                    border-color: #FFD54F !important;
-                }
-            """)
+            # Uploader styling is defined in webduck.css (TAB: Import / Export).
 
             # Hint: supported formats, delimiter, max file size.
             ui.label(
                 _("import_hint").format(ctx.max_upload_mb)
-            ).style(
-                f"color: {TEXT_DIM}; font-size: 0.85em;"
-            )
+            ).classes("wd-text-dim wd-fs-85")
 
             import_result_area = ui.card().classes("w-full mt-2 shadow-none")
 
@@ -291,14 +268,10 @@ def register():
 
                 # Show a modal spinner while the import runs.
                 with ui.dialog() as dlg, ui.card().classes(
-                    "items-center gap-4"
-                ).style(
-                    f"background: {BG_CARD}; "
-                    "border-radius: 12px; "
-                    "padding: 32px 48px;"
+                    "items-center gap-4 wd-dialog-card-lg"
                 ):
                     ui.spinner(size="xl", color="amber")
-                    ui.label(_("importing")).style(f"color: {YELLOW_LIGHT}")
+                    ui.label(_("importing")).classes("wd-text-yellow-light")
                 dlg.open()
 
                 try:
@@ -327,7 +300,7 @@ def register():
                     import_result_area.clear()
                     if result.get("success"):
                         fmt_name = _uploaded_name[0].rsplit(".", 1)[-1].upper() if _uploaded_name[0] else "CSV"
-                        ui.label(_("import_success").format(fmt_name)).style("color: #66BB6A")
+                        ui.label(_("import_success").format(fmt_name)).classes("wd-text-success")
                         _uploaded_name[0] = None
                         # Reset upload, table name, and refresh export list.
                         upload.reset()
@@ -336,9 +309,9 @@ def register():
                     else:
                         if result.get("error_code") == "external_access_blocked":
                             ui.notification(_("external_access_hint"), type="negative", timeout=None, close_button=True)
-                            ui.label(_("external_access_hint")).style("color: #f64337")
+                            ui.label(_("external_access_hint")).classes("wd-text-error")
                         else:
-                            ui.label(result.get("error", "Import failed")).style("color: #f64337")
+                            ui.label(result.get("error", "Import failed")).classes("wd-text-error")
 
             ui.button(
                 _("execute_import"), on_click=execute_import
@@ -348,8 +321,8 @@ def register():
         # Select a table and format, then download as a file.
         with ui.card().classes("w-full q-mt-sm"):
             ui.label(_("export")).classes(
-                "text-h5"
-            ).style(f"color: {YELLOW_LIGHT}")
+                "text-h5 wd-text-yellow-light"
+            )
 
             with ui.row().classes("w-full gap-4 items-end"):
                 table_select = ui.select(
@@ -363,8 +336,8 @@ def register():
                 ).classes("w-40")
 
             no_tables_label = ui.label(_("no_export_tables")).classes(
-                "text-caption q-mt-xs"
-            ).style(f"color: {TEXT_DIM}")
+                "text-caption q-mt-xs wd-text-dim"
+            )
             no_tables_label.set_visibility(False)
 
             def update_tables():
@@ -419,13 +392,11 @@ def register():
                     return
 
                 # Show a modal spinner while the export runs.
-                with ui.dialog() as dlg, ui.card().style(
-                    f"background: {BG_CARD}; "
-                    "border-radius: 12px; "
-                    "padding: 32px 48px;"
+                with ui.dialog() as dlg, ui.card().classes(
+                    "wd-dialog-card-lg"
                 ):
                     ui.spinner(size="xl", color="amber")
-                    ui.label(_("exporting")).style(f"color: {YELLOW_LIGHT}")
+                    ui.label(_("exporting")).classes("wd-text-yellow-light")
                 dlg.open()
 
                 import secrets
@@ -471,13 +442,13 @@ def register():
                 with export_result_area:
                     export_result_area.clear()
                     if result.get("success"):
-                        ui.label(_("export_success").format(fmt.upper())).style("color: #66BB6A")
+                        ui.label(_("export_success").format(fmt.upper())).classes("wd-text-success")
                     else:
                         if result.get("error_code") == "external_access_blocked":
                             ui.notification(_("external_access_hint"), type="negative", timeout=None, close_button=True)
-                            ui.label(_("external_access_hint")).style("color: #f64337")
+                            ui.label(_("external_access_hint")).classes("wd-text-error")
                         else:
-                            ui.label(result.get("error", "Export failed")).style("color: #f64337")
+                            ui.label(result.get("error", "Export failed")).classes("wd-text-error")
 
             ui.button(
                 _("execute_export"), on_click=execute_export

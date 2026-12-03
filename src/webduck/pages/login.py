@@ -22,7 +22,7 @@ from nicegui import app as nicegui_app
 from nicegui import ui
 
 from webduck.pages import context as ctx
-from webduck.pages.context import BG_CARD, YELLOW
+
 from webduck.pages.ui_helpers import apply_dark_theme
 
 
@@ -58,25 +58,20 @@ def register():
         with ui.column().classes("fixed-center items-center gap-6"):
 
             # -- Login card: icon + version title, credential fields, button
-            with ui.card().style(
-                f"background: {BG_CARD}; padding: 20px 24px 20px 24px; border-radius: 14px;"
-                f" min-width: 308px;"
-            ):
+            with ui.card().classes("wd-login-card"):
                 # -- Branding: icon centered above "WebDuck vX.Y.Z"
                 with ui.column().classes("items-center gap-2 w-full"):
                     if ctx.icon:
                         ui.html(
-                            f'<img src="/static/{ctx.icon}" alt="icon" '
-                            f'style="height:128px; vertical-align:middle; margin-top: 8px; margin-bottom: 5px; '
-                            f'filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.45)) drop-shadow(-0.5px 2px 3px rgba(0, 0, 0, 0.3));">'
+                            f'<img src="/static/{ctx.icon}" alt="icon" class="wd-login-logo">'
                         )
                     ui.label(f"WebDuck {ctx.version}").classes(
-                        "text-h4 text-bold"
-                    ).style(f"color: {YELLOW}")
+                        "text-h4 text-bold wd-text-yellow"
+                    )
 
-                ui.space().style("height: 0px")
+                ui.space().classes("wd-login-space")
 
-                username = ui.input(_("username")).classes("w-full").style("margin-top: -4px;")
+                username = ui.input(_("username")).classes("w-full wd-login-username")
                 password = ui.input(
                     _("password"), password=True
                 ).classes("w-full")
@@ -116,12 +111,10 @@ def register():
                 ui.space().classes("h-3")
 
                 # -- Action area: login button + language selector with fixed gap
-                with ui.column().classes("w-full").style("gap: 18px; padding-bottom: 2px;"):
+                with ui.column().classes("w-full wd-login-actions"):
                     ui.button(
                         _("login_button"), on_click=handle_login
-                    ).classes("w-full").props("unelevated").style(
-                        "background: #186078 !important; color: #FFFFFF !important; border-radius: 8px;"
-                    )
+                    ).classes("w-full wd-login-btn").props("unelevated")
 
                     lang_options = {
                         code: get_language_name(code)
@@ -140,25 +133,17 @@ def register():
                     ).classes("w-full login-lang-select").props(
                         'outlined dense hide-bottom-space popup-content-class="login-lang-popup"'
                     )
-                    ui.add_css(
-                        ".login-lang-select .q-field__control {"
-                        " border-radius: 8px !important;"
-                        " background: #272727 !important;"
-                        " }"
-                        ".login-lang-popup { border-radius: 8px !important; overflow: hidden !important; }"
-                    )
+
 
             # -- Copyright line below the login card
             from datetime import datetime
             with ui.row().classes("items-center gap-1"):
                 ui.html(
-                    '<img src="/static/footer-logo.png" '
-                    'style="width: 16px; height: auto; filter: brightness(0.65); position: relative; top: -1px;">'
+                    '<img src="/static/footer-logo.png" class="wd-login-footer-logo">'
                 )
                 ui.html(
-                    f'<span style="color: #666; font-size: 0.9em; margin-left: -2px;">'
+                    f'<span class="wd-footer-text">'
                     f'&copy; {datetime.now().year} '
-                    f'<a href="{ctx.AUTUMO_URL}" target="_blank" '
-                    f'style="color: #666; text-decoration: none;">autumo GmbH</a>'
+                    f'<a href="{ctx.AUTUMO_URL}" target="_blank" class="wd-footer-link">autumo GmbH</a>'
                     f'</span>'
                 )

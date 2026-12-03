@@ -28,6 +28,10 @@ This is a convenience and X-Mas release focused on internationalization and UI p
   flash, etc.) but keeps the explicit `language` preference.
 - **UI/mobile fine-tuning**: Various small layout, spacing, icon, dialog, and
   responsive improvements across the UI.
+- **Centralized UI styles**: Page and inline CSS moved into a single
+  `src/webduck/static/webduck.css` (sectioned by tab, English comments), loaded
+  once at startup via `ui.add_css(..., shared=True)`. Scattered `ui.add_css`
+  calls and inline style attributes were removed in favor of shared classes.
 - **Icon configuration**: The application icon is no longer read from
   `webduck.yaml` / config. It is now a fixed code-level setting in
   `src/webduck/pages/context.py` (`icon = "icon.png"`). Existing `icon:` keys

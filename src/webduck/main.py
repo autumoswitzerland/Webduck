@@ -94,151 +94,8 @@ QUERY_HISTORY_MAX = 20
 COMPRESS_FRAGMENTATION_THRESHOLD = 0.20
 COMPRESS_MIN_DB_SIZE = 10 * 1000 * 1000
 
-# ---------------------------------------------------------------------------
-# Global dark-theme CSS injected into every NiceGUI page via ui.add_head_html().
-#
-# Design rules (never break these):
-#   • Background #12121a, cards #1E1E1E, drawer #1a1a1a
-#   • Accent yellow/amber (#FFD54F title, #FFE082 subtitles)
-#   • NO box-shadows anywhere — forced to none via * selector
-#   • Quasar tables use flat bordered props
-#   • Rounded buttons, compact drawer items
-# ---------------------------------------------------------------------------
-_DARK_CSS = f"""
-<style>
-body {{
-    background: {BG_DARK} !important;
-    color: {TEXT_SOFT} !important;
-}}
-html {{
-    font-size: 110%;
-}}
-* {{
-    box-shadow: none !important;
-}}
-.q-page {{
-    padding-top: 6px !important;
-}}
-.q-card {{
-    background: {BG_CARD};
-    border: 1px solid {BORDER};
-}}
-.q-card .q-card {{
-    background: #1c1c1c;
-    border-color: #2a2a2a;
-}}
-.q-item__label {{
-    color: {TEXT_SOFT} !important;
-}}
-.q-field__label {{
-    color: {YELLOW_DARK} !important;
-}}
-.q-field__control:before {{
-    border-color: #333 !important;
-}}
-.q-field__native::placeholder {{
-    color: #777 !important;
-    opacity: 1 !important;
-}}
-.q-field__control {{
-    background: #1e1e1e !important;
-}}
-.q-menu {{
-    background: #333 !important;
-}}
-.q-table {{
-    color: {TEXT_SOFT} !important;
-}}
-.q-table thead tr th {{
-    color: {YELLOW} !important;
-}}
-.q-drawer {{
-    background: #1a1a1a !important;
-}}
-.q-header {{
-    border-bottom: 1px solid #2a2a2a !important;
-}}
-.q-drawer .q-item {{
-    padding: 4px 12px !important;
-    margin: 1px 0 !important;
-    border-radius: 6px !important;
-    min-height: 32px !important;
-}}
-.q-drawer .q-item:hover,
-.q-drawer .q-item:focus {{
-    border-radius: 6px !important;
-}}
-.q-btn {{
-    border-radius: 8px !important;
-    box-shadow: none !important;
-}}
-.q-btn--flat .q-btn__content {{
-    color: {TEXT_SOFT} !important;
-}}
-.q-btn--flat.wd-icon-blue .q-btn__content {{
-    color: #5898d4 !important;
-}}
-.q-btn--flat.wd-icon-red .q-btn__content {{
-    color: #F44336 !important;
-}}
-.q-btn--flat.wd-icon-amber .q-btn__content {{
-    color: #FFC107 !important;
-}}
-.q-btn--outline {{
-    border-color: #555 !important;
-}}
-.q-separator {{
-    display: none !important;
-}}
-.q-tree__icon {{
-    color: #d0d0d0 !important;
-}}
-.q-query-history {{
-    background: #282828 !important;
-}}
-.q-query-history .q-expansion-item__content {{
-    background: #232323 !important;
-}}
-.query-history-entry {{
-    cursor: pointer;
-    color: #E0E0E0;
-    font-size: 0.85em;
-    white-space: nowrap;
-    padding: 0.2rem 0.2rem 0.2rem 0.2rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    border-radius: 4px;
-    transition: background-color 0.15s ease, color 0.15s ease;
-}}
-.query-history-entry:hover {{
-    background-color: rgba(255, 255, 255, 0.08);
-}}
-.text-caption {{
-    color: {TEXT_DIM} !important;
-}}
-.text-negative {{
-    color: #f64337 !important;
-    font-weight: bold !important;
-}}
-.nicegui-error-popup {{
-    border-radius: 12px !important;
-    border: 1px solid #444 !important;
-    background-color: {BG_CARD} !important;
-    color: {TEXT_SOFT} !important;
-}}
-.border-button.q-btn--outline:before {{
-    border-color: #333333 !important;
-    background-color: #282828 !important;
-}}
-.q-tooltip {{
-    background: #1a1a1a !important;
-    color: #c0c0c0 !important;
-    font-size: 0.85rem !important;
-    border: 1px solid #333 !important;
-    border-radius: 6px !important;
-}}
-</style>
-"""
+# Global dark-theme CSS is maintained in src/webduck/static/webduck.css
+# and loaded once at application startup via ui.add_css(..., shared=True).
 
 
 # =========================================================================
@@ -658,6 +515,11 @@ def main():
                 favicon_path = candidate.read_text()
             elif candidate.exists():
                 favicon_path = str(candidate)
+
+        # --- Centralized CSS (loaded once) ---
+        css_path = Path(__file__).resolve().parent / "static" / "webduck.css"
+        if css_path.exists():
+            ui.add_css(css_path.read_text(), shared=True)
 
         # --- Hand off to NiceGUI ---
         # ``ui.run_with()`` wraps the FastAPI app and mounts the NiceGUI

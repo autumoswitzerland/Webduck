@@ -82,8 +82,8 @@ def register():
         # Selections are persisted per-user via the user_prefs system.
         with ui.card().classes("w-full"):
             ui.label(_("select_database")).classes(
-                "text-h5"
-            ).style(f"color: {YELLOW_LIGHT}")
+                "text-h5 wd-text-yellow-light"
+            )
 
             with ui.row().classes("w-full gap-4"):
                 projects = ctx.storage.list_projects()
@@ -105,8 +105,8 @@ def register():
 
             if not projects:
                 ui.label(_("no_projects_found")).classes(
-                    "text-caption q-mt-sm"
-                ).style(f"color: {TEXT_DIM}")
+                    "text-caption q-mt-sm wd-text-dim"
+                )
 
             def update_databases():
                 """Refresh the database dropdown when the project changes.
@@ -167,28 +167,26 @@ def register():
         with ui.card().classes("w-full q-mt-sm"):
             with ui.row().classes("items-center gap-2"):
                 ui.label(_("sql_queries")).classes(
-                    "text-h5"
-                ).style(f"color: {YELLOW_LIGHT}")
+                    "text-h5 wd-text-yellow-light"
+                )
                 ui.label(_("sql_editor_hint")).classes(
-                    "text-caption"
-                ).style("color: #888; font-size: 0.9em;")
+                    "text-caption wd-text-hint"
+                )
 
-                with ui.dialog() as shortcuts_dialog, ui.card().style(
-                    "background: #1E1E1E; border: 1px solid #333; min-width: 320px;"
+                with ui.dialog() as shortcuts_dialog, ui.card().classes(
+                    "wd-shortcuts-card"
                 ):
                     ui.label(_("keyboard_shortcuts")).classes(
-                        "text-h6"
-                    ).style(f"color: {YELLOW}")
+                        "text-h6 wd-text-yellow"
+                    )
                     for keys, desc in [
                         ("Alt+Enter", _("execute_query")),
                         ("Alt+Up", _("shortcut_history_previous")),
                         ("Alt+Down", _("shortcut_history_next")),
                     ]:
                         with ui.row().classes("w-full items-center gap-3 q-py-xs"):
-                            ui.label(keys).style(
-                                "color: #FFD54F; font-family: monospace; min-width: 90px;"
-                            )
-                            ui.label(desc).style(f"color: {TEXT_SOFT}")
+                            ui.label(keys).classes("wd-shortcut-key")
+                            ui.label(desc).classes("wd-text-soft")
                     ui.button(_("close"), on_click=shortcuts_dialog.close).props(
                         "outline color=grey"
                     ).classes("q-mt-sm border-button")
@@ -196,7 +194,7 @@ def register():
                 with ui.button(
                     on_click=shortcuts_dialog.open,
                 ).props("flat round dense").tooltip(_("keyboard_shortcuts")):
-                    ui.icon("keyboard").style("color: #888888 !important;")
+                    ui.icon("keyboard").classes("wd-text-muted-icon")
 
             ui.label("SQL").classes(
                 "text-caption text-bold q-mb-xs"
@@ -212,17 +210,8 @@ def register():
             # cycle through the history in shell style (see below).
             history_expansion = ui.expansion(
                 _("query_history"), icon="history"
-            ).classes("w-full q-mt-sm q-query-history").style(
-                "border-radius: 8px; overflow: hidden;"
-            )
-            ui.add_css(
-                ".q-query-history .q-item__section--avatar .q-icon "
-                "{ color: #888888 !important; }"
-                ".q-query-history .q-expansion-item__content {"
-                " border-radius: 0 0 8px 8px;"
-                " padding-left: 8px; padding-right: 8px;"
-                "}"
-            )
+            ).classes("w-full q-mt-sm q-query-history wd-query-history-expansion")
+
 
             with history_expansion:
                 history_list = ui.column().classes("w-full gap-1")
@@ -254,9 +243,7 @@ def register():
                 entries = get_query_history(project, db)
                 if not entries:
                     with history_list:
-                        ui.label(_("no_history")).style(
-                            f"color: {TEXT_DIM}; font-size: 0.85em;"
-                        )
+                        ui.label(_("no_history")).classes("wd-text-dim wd-fs-85")
                     return
                 with history_list:
                     for sql in entries:
@@ -267,9 +254,7 @@ def register():
                             "w-full items-center no-wrap gap-1"
                         ):
                             ui.label(display).classes(
-                                "query-history-entry"
-                            ).style(
-                                "flex: 1 1 auto; min-width: 0;"
+                                "query-history-entry wd-history-item-label"
                             ).tooltip(sql).on(
                                 "click", lambda s=sql: set_editor_sql(s)
                             )
@@ -278,7 +263,7 @@ def register():
                                 on_click=lambda s=sql: delete_history_entry(s),
                             ).props(
                                 "flat round dense size=sm"
-                            ).tooltip(_("delete")).style("color: #888888;")
+                            ).tooltip(_("delete")).classes("wd-history-delete-btn")
 
             def delete_history_entry(sql: str) -> None:
                 """Remove a single query from the current history list."""
@@ -483,8 +468,8 @@ def register():
                             rc = data["row_count"]
                             if rc == 0:
                                 ui.label(_("no_rows_found")).classes(
-                                    "text-caption q-mt-sm"
-                                ).style(f"color: {TEXT_DIM}")
+                                    "text-caption q-mt-sm wd-text-dim"
+                                )
                             else:
                                 ui.table(
                                     columns=[
@@ -512,9 +497,7 @@ def register():
                                     "text-caption q-mt-sm"
                                 )
                         elif kind == "text":
-                            ui.label(data).style(
-                                f"color: {TEXT_DIM}"
-                            )
+                            ui.label(data).classes("wd-text-dim")
                         else:
                             if result.get("error_code") == "external_access_blocked":
                                 ui.notification(
@@ -523,9 +506,9 @@ def register():
                                     timeout=None,
                                     close_button=True,
                                 )
-                                ui.label(_("external_access_hint")).style("color: #f64337")
+                                ui.label(_("external_access_hint")).classes("wd-text-error")
                             else:
-                                ui.label(data).style("color: #f64337")
+                                ui.label(data).classes("wd-text-error")
                             all_ok = False
                     # Save the query to the per-user history and clear the
                     # editor only if every statement succeeded.
@@ -550,8 +533,8 @@ def register():
         # server never receives the raw file — only the text content.
         with ui.card().classes("w-full q-mt-sm"):
             ui.label(_("sql_upload")).classes(
-                "text-h5"
-            ).style(f"color: {YELLOW_LIGHT}")
+                "text-h5 wd-text-yellow-light"
+            )
 
             dsf = _("drop_sql_file")
             wp_text = _("write_protection_hint")
@@ -560,20 +543,11 @@ def register():
             # hint can replace it inside the zone when a protected database
             # is selected (same approach as the import widget label).
             drop_html = f"""
-            <div id="sql-drop-zone" style="
-                border: 2px dashed #444;
-                border-radius: 8px;
-                padding: 32px;
-                text-align: center;
-                color: #888;
-                cursor: pointer;
-                margin-bottom: 12px;
-            ">
+            <div id="sql-drop-zone" class="wd-sql-drop-zone">
                 <div id="sql-drop-text">{dsf}</div>
                 <input type="file" id="sql-file-input"
-                    accept=".sql" style="display:none;">
-                <div id="sql-file-info"
-                    style="margin-top: 8px; font-size: 0.9em;">
+                    accept=".sql" class="wd-sql-file-input">
+                <div id="sql-file-info" class="wd-sql-file-info">
                 </div>
             </div>
             """
@@ -594,18 +568,12 @@ def register():
                 ) and _pa.is_database_write_protected(
                     project_select.value, database_select.value
                 )
-                _zone_css = (
-                    "pointerEvents='none'; opacity='0.4'; "
-                    "borderColor='#666'; cursor='default';"
-                    if _protected
-                    else "pointerEvents='auto'; opacity='1'; "
-                         "borderColor='#444'; cursor='pointer';"
-                )
+                _disabled = "true" if _protected else "false"
                 ui.run_javascript(
                     f"""
                     var zone = document.getElementById('sql-drop-zone');
                     if (zone) {{
-                        zone.style.{_zone_css}
+                        zone.classList.toggle('wd-sql-drop-zone-disabled', {_disabled});
                         var text = document.getElementById('sql-drop-text');
                         if (text) {{
                             text.textContent =
@@ -634,20 +602,17 @@ def register():
                 // Visual feedback during drag-over.
                 zone.addEventListener('dragover', function(e) {{
                     e.preventDefault();
-                    zone.style.borderColor = '{YELLOW}';
-                    zone.style.background = '#1a1a1a';
+                    zone.classList.add('wd-sql-drop-zone-active');
                 }});
 
                 zone.addEventListener('dragleave', function() {{
-                    zone.style.borderColor = '#444';
-                    zone.style.background = 'transparent';
+                    zone.classList.remove('wd-sql-drop-zone-active');
                 }});
 
                 // On drop: read the file as text and store in a JS global.
                 zone.addEventListener('drop', function(e) {{
                     e.preventDefault();
-                    zone.style.borderColor = '#444';
-                    zone.style.background = 'transparent';
+                    zone.classList.remove('wd-sql-drop-zone-active');
                     var file = e.dataTransfer.files[0];
                     if (file && file.name.toLowerCase().endsWith('.sql')) {{
                         readFile(file);
@@ -684,7 +649,7 @@ def register():
                                 '%s', file.name + ' (' + sizeKB + ' KB)'
                             );
                             info.textContent = msg;
-                            info.style.color = '{TEXT_SOFT}';
+                            info.classList.add('wd-text-soft');
                         }}
                     }};
                     reader.readAsText(file);
@@ -744,16 +709,10 @@ def register():
 
                 # Show a modal spinner while the queries execute.
                 with ui.dialog() as progress_dialog, ui.card().classes(
-                    "items-center gap-4"
-                ).style(
-                    f"background: {BG_CARD}; "
-                    "border-radius: 12px; "
-                    "padding: 32px 48px;"
+                    "items-center gap-4 wd-dialog-card-lg"
                 ):
                     ui.spinner(size="xl", color="amber")
-                    ui.label(_("sql_upload")).style(
-                        f"color: {TEXT_SOFT}; font-size: 1.1em;"
-                    )
+                    ui.label(_("sql_upload")).classes("wd-upload-progress-label")
                 progress_dialog.open()
 
                 # Run queries in a thread so the UI stays responsive.
@@ -783,9 +742,9 @@ def register():
                                     timeout=None,
                                     close_button=True,
                                 )
-                                ui.label(_("external_access_hint")).style("color: #f64337")
+                                ui.label(_("external_access_hint")).classes("wd-text-error")
                             else:
-                                ui.label(result["error"]).style("color: #f64337")
+                                ui.label(result["error"]).classes("wd-text-error")
 
                     if error_count == 0 and success_count > 0:
                         key = (
@@ -793,9 +752,7 @@ def register():
                             if success_count == 1
                             else "statements_executed"
                         )
-                        ui.label(_(key) % success_count).style(
-                            "color: #66BB6A"
-                        )
+                        ui.label(_(key) % success_count).classes("wd-text-success")
                         # Reset the upload zone on full success.
                         await ui.run_javascript(
                             """
@@ -803,14 +760,12 @@ def register():
                             var info = document.getElementById('sql-file-info');
                             if (info) { info.textContent = ''; }
                             var zone = document.getElementById('sql-drop-zone');
-                            if (zone) { zone.style.borderColor = '#444'; }
+                            if (zone) { zone.classList.remove('wd-sql-drop-zone-active'); }
                             """,
                             timeout=3,
                         )
                     elif error_count == 0 and success_count == 0:
-                        ui.label(_("no_file_loaded")).style(
-                            f"color: {TEXT_DIM}"
-                        )
+                        ui.label(_("no_file_loaded")).classes("wd-text-dim")
 
             ui.button(
                 _("execute_upload"), on_click=execute_upload

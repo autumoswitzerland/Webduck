@@ -26,7 +26,6 @@ from webduck.pages import context as ctx
 from webduck.pages.context import (
     TEXT_DIM,
     YELLOW,
-    YELLOW_LIGHT,
 )
 from webduck.pages.ui_helpers import (
     apply_dark_theme,
@@ -36,28 +35,12 @@ from webduck.pages.ui_helpers import (
     require_user,
 )
 
-# CSS styles
-TOP_CARD_STYLE = (
-    "background: #1c1c1c; "
-    "border: 1px solid #333; "
-    "border-radius: 12px; "
-    "height: 179px; "
-    "padding-top: 15px; "
-    "padding-bottom: 12px; "
-)
-TOP_CARD_CURSOR_STYLE = (
-    "background: #1c1c1c; "
-    "border: 1px solid #333; "
-    "border-radius: 12px; "
-    "height: 179px; "
-    "padding-top: 15px; "
-    "padding-bottom: 12px; "
-    "cursor: pointer; "
-)
+# CSS classes are defined in src/webduck/static/webduck.css (TAB: Dashboard).
 TOP_CARD_CLASSES = (
-    "w-full wd-stat-card "
+    "w-full wd-stat-card wd-stat-card-base "
     "flex flex-col justify-center items-center"
 )
+TOP_CARD_CURSOR_CLASSES = TOP_CARD_CLASSES + " wd-stat-card-clickable"
 
 def _fmt_bytes(num: int) -> str:
     """Format a byte count as a human-readable string (decimal units)."""
@@ -133,12 +116,7 @@ def register():
 
         # In the stacked mobile layout (one card per row) the stat cards are
         # 24 px shorter: 12 px less empty space above and below the centered
-        # content.  Tailwind's `sm` breakpoint starts at 640 px.
-        ui.add_css(
-            "@media (max-width: 639px) {"
-            " .wd-stat-card { height: 155px !important; }"
-            " }"
-        )
+        # content.  Tailwind's `sm` breakpoint starts at 640 px. (moved to webduck.css)
 
         # Load trash stats (count + total size), clickable -> /trash.
         # One hierarchical list: count = projects + contained databases,
@@ -159,8 +137,8 @@ def register():
         # -- Page title card
         with ui.card().classes("w-full"):
             ui.label(_("dashboard_title")).classes(
-                "text-h5"
-            ).style(f"color: {YELLOW_LIGHT}")
+                "text-h5 wd-text-yellow-light"
+            )
 
             # Load project and database counts; gracefully degrade on error.
             try:
@@ -181,10 +159,10 @@ def register():
                 # Card 1: Server status — reflects the live socket connection.
                 # Turns "Offline" (red) when the server stops, back to
                 # "Online" (green) on reconnect. See the JS listener below.
-                with ui.card().classes(TOP_CARD_CLASSES).style(TOP_CARD_STYLE):
+                with ui.card().classes(TOP_CARD_CLASSES):
                     with ui.column().classes(
-                        "items-center justify-center"
-                    ).style("transform: translateY(4px); gap: 15px;"):
+                        "items-center justify-center wd-stat-card-inner"
+                    ):
                         ui.badge(
                             _("online"), color="green"
                         ).classes(
@@ -193,52 +171,52 @@ def register():
                         ui.label(_("server_status")).classes("text-h6")
 
                 # Card 2: Total number of projects.
-                with ui.card().classes(TOP_CARD_CLASSES).style(TOP_CARD_CURSOR_STYLE).on(
+                with ui.card().classes(TOP_CARD_CURSOR_CLASSES).on(
                     "click", lambda: ui.navigate.to("/projects")
                 ):
                     with ui.column().classes("items-center justify-center"):
                         ui.label(str(len(projects))).classes(
-                            "text-h3"
-                        ).style(f"color: {YELLOW_LIGHT}")
+                            "text-h3 wd-text-yellow-light"
+                        )
                         ui.label(_("projects")).classes("text-h6")
 
                 # Card 3: Total number of databases.
-                with ui.card().classes(TOP_CARD_CLASSES).style(TOP_CARD_CURSOR_STYLE).on(
+                with ui.card().classes(TOP_CARD_CURSOR_CLASSES).on(
                     "click", lambda: ui.navigate.to("/browse")
                 ):
                     with ui.column().classes("items-center justify-center"):
                         ui.label(str(total_databases)).classes(
-                            "text-h3"
-                        ).style(f"color: {YELLOW_LIGHT}")
+                            "text-h3 wd-text-yellow-light"
+                        )
                         ui.label(_("databases")).classes("text-h6")
 
                 # Card 4: Trash.
-                with ui.card().classes(TOP_CARD_CLASSES).style(TOP_CARD_CURSOR_STYLE).on(
+                with ui.card().classes(TOP_CARD_CURSOR_CLASSES).on(
                     "click", lambda: ui.navigate.to("/trash")
                 ):
                     with ui.column().classes("items-center justify-center"):
                         ui.label(str(trash_objects)).classes(
-                            "text-h3"
-                        ).style(f"color: {YELLOW_LIGHT}")
+                            "text-h3 wd-text-yellow-light"
+                        )
                         ui.label(_("trash")).classes("text-h6")
 
         # -- Traffic monitor card (REST API DB accesses only, live).
         with ui.card().classes("w-full"):
             ui.label(_("traffic_monitor")).classes(
-                "text-h6 text-bold"
-            ).style(f"color: {YELLOW}")
+                "text-h6 text-bold wd-text-yellow"
+            )
 
             # Two large live numbers: queries/min and active websocket count.
             with ui.row().classes("w-full items-center gap-8 q-mt-sm"):
                 with ui.column().classes("items-center"):
                     qpm_label = ui.label("0").classes( # 0 = initial only
-                        "text-h3"
-                    ).style(f"color: {YELLOW_LIGHT}")
+                        "text-h3 wd-text-yellow-light"
+                    )
                     ui.label(_("queries_per_min")).classes("text-h6")
                 with ui.column().classes("items-center"):
                     ws_label = ui.label(str(_ws_count())).classes(
-                        "text-h3"
-                    ).style(f"color: {YELLOW_LIGHT}")
+                        "text-h3 wd-text-yellow-light"
+                    )
                     ui.label(_("active_sessions")).classes("text-h6")
 
             # Grafana-style live line chart: accesses per 2s over 60s.
@@ -285,7 +263,7 @@ def register():
                         }
                     ],
                 }
-            ).classes("w-full").style("height: 240px")
+            ).classes("w-full wd-traffic-chart")
 
             def refresh_traffic():
                 """Refresh chart data + live numbers (called every 2s)."""
@@ -305,8 +283,8 @@ def register():
         # -- Storage overview card (pure file sizes, no DB writes).
         with ui.card().classes("w-full"):
             ui.label(_("storage_overview")).classes(
-                "text-h6 text-bold"
-            ).style(f"color: {YELLOW}")
+                "text-h6 text-bold wd-text-yellow"
+            )
 
             total_dbs = 0
             total_size = 0
@@ -361,16 +339,7 @@ def register():
                     for r in rows
                 ],
                 row_key="project",
-            ).classes("w-full dash-table").props("flat bordered").style("border-color: #333333;")
-
-            ui.add_css("""
-                .dash-table tbody td {
-                    border-bottom: 1px solid #333333 !important;
-                }
-                .dash-table thead th {
-                    border-bottom: 1px solid #333333 !important;
-                }
-            """)
+            ).classes("w-full dash-table").props("flat bordered")
 
             table.on("rowClick", lambda e: ui.navigate.to("/projects"))
 
@@ -383,10 +352,8 @@ def register():
                 _,
             )
             if footer_lines:
-                with ui.element("div").classes("w-full q-mt-sm").style(
-                    f"color: {TEXT_DIM};"
-                ):
-                    separator = '<span style="margin: 0 10px;">&bull;</span>'
+                with ui.element("div").classes("w-full q-mt-sm wd-dashboard-footer-wrap"):
+                    separator = '<span class="wd-dashboard-separator">&bull;</span>'
                     ui.html(separator.join(footer_lines))
 
         # -- Client-side server status monitor -----------------------------------
