@@ -19,14 +19,15 @@ This is a convenience and X-Mas release focused on internationalization and UI p
 - **Keyboard shortcut help in SQL editor**: A small keyboard button opens a
   shortcut dialog (Alt+Enter, Alt+Up/Down) while keeping the existing inline
   hint.
+- **Query history delete button**: Each history entry can now be removed with a
+  small delete button next to it, without editing files by hand.
 
 ### Changed
 - **Login language persistence**: The selected login language is preserved
   across logout. Logout still clears auth/session data (`token`, `username`,
   flash, etc.) but keeps the explicit `language` preference.
-- **Login/header UI polish**: Refined login card layout (centered logo above
-  title, spacing, copyright line with autumo link), darker autumo-toned login
-  button, and subtle header logo shadow.
+- **UI/mobile fine-tuning**: Various small layout, spacing, icon, dialog, and
+  responsive improvements across the UI.
 - **Icon configuration**: The application icon is no longer read from
   `webduck.yaml` / config. It is now a fixed code-level setting in
   `src/webduck/pages/context.py` (`icon = "icon.png"`). Existing `icon:` keys
@@ -39,6 +40,16 @@ This is a convenience and X-Mas release focused on internationalization and UI p
 - **Browse object labels**: The object detail header in Browse now shows
   translated singular type labels (e.g. `Tabelle: ...` / `Table: ...`) aligned
   with the object tree terminology.
+- **External links**: API, Docs, Website, GitHub, and Donate now use real
+  links, so new tabs are no longer blocked as popups (e.g. in Safari).
+- **Drawer toggle**: The header menu button now toggles the drawer of its own
+  browser tab; previously it could toggle the drawer of whichever tab or
+  browser loaded a page last.
+- **Query history duplicates**: Entries that differ only in leading or trailing
+  whitespace (e.g. a trailing newline) are now treated as the same query.
+  Stored queries are trimmed at the edges and existing duplicates are
+  collapsed; other formatting differences stay separate by design and can be
+  removed with the new per-entry delete button (see Added).
 - **Empty states**: Clearer empty-state messages in Browse (no
   project/database selected, no database objects, select an object), Projects
   (no projects hint), Import/Export (no projects/tables available), and Query

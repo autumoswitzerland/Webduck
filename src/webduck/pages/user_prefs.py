@@ -142,12 +142,13 @@ def get_query_history(project: str, database: str) -> list[str]:
     username = nicegui_app.storage.user.get("username", "")
     if not username:
         return []
-    return (
+    entries = (
         _load_history()
         .get(username, {})
         .get(project, {})
         .get(database, [])
     )
+    return _dedupe_entries(entries)
 
 
 def add_query_history(project: str, database: str, sql: str) -> None:
@@ -171,19 +172,83 @@ def add_query_history(project: str, database: str, sql: str) -> None:
     _save_history(data)
 
 
+def _history_key(sql: str) -> str:
+    """Return the query with leading and trailing whitespace removed.
+
+    Used for duplicate detection.  Only the edges are normalised; internal
+    whitespace, line breaks, and quoting are left untouched, so statements
+    that differ in formatting stay separate by design.
+    """
+    return sql.strip()
+
+
+def _dedupe_entries(entries: list[str]) -> list[str]:
+    """Drop edge-whitespace duplicates, keeping the newest occurrence.
+
+    Returned entries are trimmed, so legacy entries with a trailing newline
+    are cleaned up.  Blank entries are dropped.
+    """
+    seen: set[str] = set()
+    unique: list[str] = []
+    for entry in entries:
+        key = _history_key(entry)
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        unique.append(key)
+    return unique
+
+
 def _push_history_entry(entries: list, sql: str, max_entries: int) -> None:
     """Insert ``sql`` at the front of ``entries``, trimming to ``max_entries``.
 
     Pure list logic kept separate so it can be unit-tested without a
-    NiceGUI session context.  Existing occurrences of ``sql`` are removed
-    first so re-running a query moves it to the front instead of
-    duplicating it.
+    NiceGUI session context.  Duplicate detection ignores leading and
+    trailing whitespace only (e.g. a trailing newline typed in the editor),
+    so the same statement is moved to the front instead of being added
+    again.  Internal formatting differences stay separate entries.
     """
-    if sql in entries:
-        entries.remove(sql)
+    key = _history_key(sql)
+    if not key:
+        return
+    entries[:] = [e for e in _dedupe_entries(entries) if _history_key(e) != key]
 
-    entries.insert(0, sql)
+    entries.insert(0, key)
     del entries[max_entries:]
+
+
+def _remove_history_entry(entries: list, sql: str) -> bool:
+    """Remove ``sql`` from ``entries``; return whether something was removed.
+
+    Pure list logic kept separate so it can be unit-tested without a
+    NiceGUI session context.  Comparison uses the edge-trimmed key, so
+    legacy entries with a trailing newline are removed as well.
+    """
+    key = _history_key(sql)
+    remaining = [e for e in entries if _history_key(e) != key]
+    if len(remaining) == len(entries):
+        return False
+    entries[:] = remaining
+    return True
+
+
+def remove_query_history_entry(project: str, database: str, sql: str) -> None:
+    """Remove a single query from the current user's history.
+
+    Does nothing when no user is logged in or the entry is not present.
+    """
+    username = nicegui_app.storage.user.get("username", "")
+    if not username:
+        return
+    data = _load_history()
+    entries = (
+        data.get(username, {})
+        .get(project, {})
+        .get(database, [])
+    )
+    if not entries or not _remove_history_entry(entries, sql):
+        return
+    _save_history(data)
 
 
 # ---------------------------------------------------------------------------

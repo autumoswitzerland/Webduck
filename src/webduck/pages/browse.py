@@ -144,13 +144,32 @@ def register():
 
         # ── Tree + Result ──────────────────────────────────────
         # Two-column layout: left = object tree (fixed width), right = result table.
-        with ui.row().classes("w-full q-mt-sm gap-4"):
-            tree_container = ui.card().classes(
-                "col"
-            ).style(
-                f"min-height: 200px; flex: 0 0 {TREE_WIDTH};"
-            )
-            result_container = ui.card().classes("col")
+        # When the content area right of the navigation drawer is 1180 px or
+        # narrower, the cards stack: tree first, object display below.  The
+        # container query measures the actual available width, so it works
+        # independently of the drawer state and browser viewport.
+        ui.add_css(
+            ".wd-browse-container { container-type: inline-size; }"
+            "@container (max-width: 1180px) {"
+            " .wd-browse-split { flex-direction: column !important; }"
+            " .wd-browse-tree { flex: 0 0 auto !important;"
+            " width: 100% !important; }"
+            " .wd-browse-result { flex: 0 0 auto !important;"
+            " width: 100% !important; }"
+            " }"
+        )
+        with ui.element("div").classes(
+            "w-full wd-browse-container"
+        ):
+            with ui.row().classes("w-full q-mt-sm gap-4 wd-browse-split"):
+                tree_container = ui.card().classes(
+                    "col wd-browse-tree"
+                ).style(
+                    f"min-height: 200px; flex: 0 0 {TREE_WIDTH};"
+                )
+                result_container = ui.card().classes(
+                    "col wd-browse-result"
+                )
 
         def load_tree():
             """Query DuckDB system tables and build the object tree.

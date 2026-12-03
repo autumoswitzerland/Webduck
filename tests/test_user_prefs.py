@@ -5,9 +5,12 @@ accessor functions need a running NiceGUI session context.
 """
 
 from webduck.pages.user_prefs import (
+    _dedupe_entries,
+    _history_key,
     _prune_history_data,
     _prune_prefs_data,
     _push_history_entry,
+    _remove_history_entry,
     _remove_history_refs,
 )
 
@@ -39,6 +42,90 @@ class TestPushHistoryEntry:
         # Re-adding the current head must not exceed the max.
         _push_history_entry(entries, "SELECT 24", 20)
         assert len(entries) == 20
+
+    def test_ignores_trailing_whitespace(self):
+        entries = ["SELECT 1"]
+        _push_history_entry(entries, "SELECT 1\n", 20)
+        assert entries == ["SELECT 1"]
+
+    def test_trims_stored_query_edges(self):
+        entries = []
+        _push_history_entry(entries, "\nSELECT a,\n       b\nFROM t\n\n", 20)
+        assert entries == ["SELECT a,\n       b\nFROM t"]
+
+    def test_ignores_blank_query(self):
+        entries = ["SELECT 1"]
+        _push_history_entry(entries, "  \n\t ", 20)
+        assert entries == ["SELECT 1"]
+
+    def test_collapses_existing_duplicates(self):
+        entries = ["SELECT 1\n", "SELECT 1", "SELECT 2"]
+        _push_history_entry(entries, "SELECT 3", 20)
+        assert entries == ["SELECT 3", "SELECT 1", "SELECT 2"]
+
+    def test_keeps_extra_spaces_as_separate_entry(self):
+        entries = ["SELECT * FROM departments;"]
+        _push_history_entry(entries, "SELECT *  FROM departments;", 20)
+        assert entries == [
+            "SELECT *  FROM departments;",
+            "SELECT * FROM departments;",
+        ]
+
+    def test_keeps_line_breaks_as_separate_entry(self):
+        entries = ["SELECT * FROM departments;"]
+        _push_history_entry(entries, "SELECT *\nFROM departments;", 20)
+        assert entries == [
+            "SELECT *\nFROM departments;",
+            "SELECT * FROM departments;",
+        ]
+
+
+class TestDedupeEntries:
+    def test_keeps_newest_of_edge_whitespace_variants(self):
+        entries = ["SELECT 1\n", "SELECT 1", "SELECT 2"]
+        assert _dedupe_entries(entries) == ["SELECT 1", "SELECT 2"]
+
+    def test_keeps_internal_whitespace_variants(self):
+        entries = ["SELECT  *\nFROM t", "SELECT * FROM t"]
+        assert _dedupe_entries(entries) == entries
+
+    def test_drops_blank_entries(self):
+        assert _dedupe_entries(["", "  \n", "SELECT 1"]) == ["SELECT 1"]
+
+
+class TestHistoryKey:
+    def test_trims_edges_only(self):
+        assert _history_key("  SELECT 1;\n") == "SELECT 1;"
+
+    def test_keeps_internal_whitespace(self):
+        assert _history_key("SELECT *  FROM t") != _history_key(
+            "SELECT * FROM t"
+        )
+        assert _history_key("SELECT *\nFROM t") != _history_key(
+            "SELECT * FROM t"
+        )
+
+
+class TestRemoveHistoryEntry:
+    def test_removes_matching_entry(self):
+        entries = ["SELECT 1", "SELECT 2"]
+        assert _remove_history_entry(entries, "SELECT 1") is True
+        assert entries == ["SELECT 2"]
+
+    def test_ignores_edge_whitespace(self):
+        entries = ["SELECT 1\n", "SELECT 2"]
+        assert _remove_history_entry(entries, "SELECT 1") is True
+        assert entries == ["SELECT 2"]
+
+    def test_returns_false_when_absent(self):
+        entries = ["SELECT 1", "SELECT 2"]
+        assert _remove_history_entry(entries, "SELECT 3") is False
+        assert entries == ["SELECT 1", "SELECT 2"]
+
+    def test_does_not_match_substrings(self):
+        entries = ["SELECT 10"]
+        assert _remove_history_entry(entries, "SELECT 1") is False
+        assert entries == ["SELECT 10"]
 
 
 class TestPrunePrefsData:

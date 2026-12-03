@@ -45,6 +45,7 @@ from webduck.pages.user_prefs import (
     add_query_history,
     get_query_history,
     get_user_pref,
+    remove_query_history_entry,
     set_user_pref,
 )
 
@@ -237,12 +238,14 @@ def register():
                 reset_history_state()
                 history_expansion.set_value(False)
 
-            def render_history() -> None:
+            def render_history(collapse: bool = True) -> None:
                 """Render the saved queries for the current database."""
                 # Collapse first: NiceGUI/Quasar re-opens a closed expansion
                 # whenever its content is rebuilt (clear + re-add), so without
                 # this the panel would pop open after every executed query.
-                history_expansion.set_value(False)
+                # Deleting an entry keeps the panel open (collapse=False).
+                if collapse:
+                    history_expansion.set_value(False)
                 project = project_select.value
                 db = database_select.value
                 history_list.clear()
@@ -250,18 +253,42 @@ def register():
                     return
                 entries = get_query_history(project, db)
                 if not entries:
-                    ui.label(_("no_history")).style(
-                        f"color: {TEXT_DIM}; font-size: 0.85em;"
-                    )
+                    with history_list:
+                        ui.label(_("no_history")).style(
+                            f"color: {TEXT_DIM}; font-size: 0.85em;"
+                        )
                     return
                 with history_list:
                     for sql in entries:
                         display = (
                             sql if len(sql) <= 80 else sql[:80] + "…"
                         )
-                        ui.label(display).classes("query-history-entry").tooltip(sql).on(
-                            "click", lambda s=sql: set_editor_sql(s)
-                        )
+                        with ui.row().classes(
+                            "w-full items-center no-wrap gap-1"
+                        ):
+                            ui.label(display).classes(
+                                "query-history-entry"
+                            ).style(
+                                "flex: 1 1 auto; min-width: 0;"
+                            ).tooltip(sql).on(
+                                "click", lambda s=sql: set_editor_sql(s)
+                            )
+                            ui.button(
+                                icon="close",
+                                on_click=lambda s=sql: delete_history_entry(s),
+                            ).props(
+                                "flat round dense size=sm"
+                            ).tooltip(_("delete")).style("color: #888888;")
+
+            def delete_history_entry(sql: str) -> None:
+                """Remove a single query from the current history list."""
+                remove_query_history_entry(
+                    project_select.value,
+                    database_select.value,
+                    sql,
+                )
+                reset_history_state()
+                render_history(collapse=False)
 
             def cycle_history(direction: int) -> None:
                 """Shell-style history navigation (-1 = newer, +1 = older).

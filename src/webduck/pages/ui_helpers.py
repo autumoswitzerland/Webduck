@@ -25,8 +25,18 @@ from webduck.pages.context import (
     YELLOW,
 )
 
-# Holds the left-drawer instance so the header menu button can toggle it.
-_drawer = None
+# Per-client storage key for the left drawer.  The drawer is created after the
+# header, so the menu button looks it up on click instead of capturing it.  A
+# module-level global would point at whichever client loaded a page last and
+# toggle that browser tab's drawer instead of the clicking one.
+_DRAWER_STORAGE_KEY = "wd_drawer"
+
+
+def _toggle_drawer() -> None:
+    """Toggle the left drawer belonging to the client that triggered the click."""
+    drawer = nicegui_app.storage.client.get(_DRAWER_STORAGE_KEY)
+    if drawer is not None:
+        drawer.toggle()
 
 
 def apply_dark_theme():
@@ -127,7 +137,7 @@ def make_header(_, page_title: str = ""):
 
             ui.button(
                 icon="menu",
-                on_click=lambda: _drawer.toggle() if _drawer else None
+                on_click=_toggle_drawer,
             ).props("outline color=grey").classes("border-button")
 
 
@@ -136,11 +146,11 @@ def make_drawer(_):
 
     Contains navigation links (Dashboard, Projects, Browse, SQL Editor,
     Import/Export), external links (API docs, documentation), and a
-    logout button.  The drawer instance is stored in the module-level
-    ``_drawer`` variable so the header menu button can toggle it.
+    logout button.  The drawer is stored in the volatile per-client
+    storage so the header menu button toggles this client's drawer
+    (see ``_toggle_drawer``).
     """
-    global _drawer
-    with ui.left_drawer().classes("bg-[#1a1a1a]").props("bordered width=200") as _drawer:
+    with ui.left_drawer().classes("bg-[#1a1a1a]").props("bordered width=200") as drawer:
 
         """
         ui.item_label(_("navigation")).classes(
@@ -165,17 +175,20 @@ def make_drawer(_):
                 ui.item_section(label)
 
         # -- External link: opens the Swagger/OpenAPI docs in a new tab.
-        with ui.item(
-            on_click=lambda: ui.run_javascript('window.open("/docs", "_blank")')
-        ).style("color: #2296f3;").props("clickable"):
+        # Rendered as a real anchor (tag=a) so Safari's popup blocker does
+        # not reject the new tab (window.open after a websocket round-trip
+        # is not considered a direct user gesture).
+        with ui.item().style(
+            "color: #2296f3; text-decoration: none;"
+        ).props("clickable tag=a href=/docs target=_blank"):
             with ui.item_section().props("side"):
                 ui.icon("api").style("color: #2296f3;")
             ui.item_section("API")
 
         # -- External link: opens the project documentation in a new tab.
-        with ui.item(
-            on_click=lambda: ui.run_javascript(f'window.open("{ctx.DOCS_URL}", "_blank")')
-        ).style("color: #2296f3;").props("clickable"):
+        with ui.item().style(
+            "color: #2296f3; text-decoration: none;"
+        ).props(f"clickable tag=a href={ctx.DOCS_URL} target=_blank"):
             with ui.item_section().props("side"):
                 ui.icon("menu_book").style("color: #2296f3;")
             ui.item_section("Docs")
@@ -187,6 +200,8 @@ def make_drawer(_):
             with ui.item_section().props("side"):
                 ui.icon("logout").style("color: #f54336;")
             ui.item_section(_("logout"))
+
+    nicegui_app.storage.client[_DRAWER_STORAGE_KEY] = drawer
 
 
 def make_footer(_):
@@ -214,9 +229,10 @@ def make_footer(_):
 
             ui.label("|").style("color: #444;")
 
-            # -- Landing page.
-            ui.label("Website").style("color: #666; font-size: 0.9em; cursor: pointer;").on(
-                "click", lambda: ui.run_javascript('window.open("https://webduck.autumo.ch/", "_blank")')
+            # -- Landing page. Real anchors avoid Safari's popup blocker
+            # (window.open after a websocket round-trip is not a gesture).
+            ui.link("Website", "https://webduck.autumo.ch/", new_tab=True).style(
+                "color: #666; font-size: 0.9em; text-decoration: none;"
             ).on("mouseover", lambda e: e.sender.style("color: #444")).on(
                 "mouseout", lambda e: e.sender.style("color: #666")
             )
@@ -224,8 +240,12 @@ def make_footer(_):
             ui.label("|").style("font-size: 0.9em; color: #444;")
 
             # -- GitHub link: opens the source repository.
-            ui.label("GitHub").style("color: #666; font-size: 0.9em; cursor: pointer;").on(
-                "click", lambda: ui.run_javascript('window.open("https://github.com/autumoswitzerland/Webduck", "_blank")')
+            ui.link(
+                "GitHub",
+                "https://github.com/autumoswitzerland/Webduck",
+                new_tab=True,
+            ).style(
+                "color: #666; font-size: 0.9em; text-decoration: none;"
             ).on("mouseover", lambda e: e.sender.style("color: #444")).on(
                 "mouseout", lambda e: e.sender.style("color: #666")
             )
@@ -233,8 +253,8 @@ def make_footer(_):
             ui.label("|").style("font-size: 0.9em; color: #444;")
 
             # -- Donate link: opens the PayPal donation page.
-            ui.label("Donate").style("color: #666; font-size: 0.9em; cursor: pointer;").on(
-                "click", lambda: ui.run_javascript(f'window.open("{DONATE_URL}", "_blank")')
+            ui.link("Donate", DONATE_URL, new_tab=True).style(
+                "color: #666; font-size: 0.9em; text-decoration: none;"
             ).on("mouseover", lambda e: e.sender.style("color: #444")).on(
                 "mouseout", lambda e: e.sender.style("color: #666")
             )

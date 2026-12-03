@@ -196,6 +196,9 @@ html {{
 .q-query-history {{
     background: #282828 !important;
 }}
+.q-query-history .q-expansion-item__content {{
+    background: #232323 !important;
+}}
 .query-history-entry {{
     cursor: pointer;
     color: #E0E0E0;

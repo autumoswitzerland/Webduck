@@ -40,16 +40,22 @@ from webduck.pages.ui_helpers import (
 TOP_CARD_STYLE = (
     "background: #1c1c1c; "
     "border: 1px solid #333; "
-    "height: 180px; "
+    "border-radius: 12px; "
+    "height: 179px; "
+    "padding-top: 15px; "
+    "padding-bottom: 12px; "
 )
 TOP_CARD_CURSOR_STYLE = (
     "background: #1c1c1c; "
     "border: 1px solid #333; "
-    "height: 180px; "
+    "border-radius: 12px; "
+    "height: 179px; "
+    "padding-top: 15px; "
+    "padding-bottom: 12px; "
     "cursor: pointer; "
 )
 TOP_CARD_CLASSES = (
-    "w-full "
+    "w-full wd-stat-card "
     "flex flex-col justify-center items-center"
 )
 
@@ -125,6 +131,15 @@ def register():
         make_drawer(_)
         make_footer(_)
 
+        # In the stacked mobile layout (one card per row) the stat cards are
+        # 24 px shorter: 12 px less empty space above and below the centered
+        # content.  Tailwind's `sm` breakpoint starts at 640 px.
+        ui.add_css(
+            "@media (max-width: 639px) {"
+            " .wd-stat-card { height: 155px !important; }"
+            " }"
+        )
+
         # Load trash stats (count + total size), clickable -> /trash.
         # One hierarchical list: count = projects + contained databases,
         # size = top-level sizes only (no double counting).
@@ -167,7 +182,9 @@ def register():
                 # Turns "Offline" (red) when the server stops, back to
                 # "Online" (green) on reconnect. See the JS listener below.
                 with ui.card().classes(TOP_CARD_CLASSES).style(TOP_CARD_STYLE):
-                    with ui.column().classes("items-center justify-center"):
+                    with ui.column().classes(
+                        "items-center justify-center"
+                    ).style("transform: translateY(4px); gap: 15px;"):
                         ui.badge(
                             _("online"), color="green"
                         ).classes(
