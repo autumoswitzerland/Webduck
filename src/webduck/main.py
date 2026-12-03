@@ -520,6 +520,12 @@ def main():
         css_path = Path(__file__).resolve().parent / "static" / "webduck.css"
         if css_path.exists():
             ui.add_css(css_path.read_text(), shared=True)
+        ui.add_head_html(
+            "<script>(function(){try{var t=localStorage.getItem('webduck-theme');"
+            "if(t==='gray'||t==='violet'){document.documentElement.setAttribute('data-theme',t);}"
+            "}catch(e){}})();</script>",
+            shared=True,
+        )
 
         # --- Hand off to NiceGUI ---
         # ``ui.run_with()`` wraps the FastAPI app and mounts the NiceGUI

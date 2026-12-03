@@ -567,3 +567,6 @@ msgstr "Keine Tabellen für den Export verfügbar."
 
 msgid "theme"
 msgstr "Farbschema"
+
+msgid "no_databases_found"
+msgstr "Keine Datenbanken gefunden"

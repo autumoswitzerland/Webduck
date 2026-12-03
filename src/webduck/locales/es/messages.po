@@ -554,3 +554,6 @@ msgstr "No hay tablas disponibles para exportar."
 
 msgid "theme"
 msgstr "Tema"
+
+msgid "no_databases_found"
+msgstr "No se encontraron bases de datos"

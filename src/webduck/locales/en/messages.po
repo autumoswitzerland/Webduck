@@ -567,3 +567,6 @@ msgstr "No tables available for export."
 
 msgid "theme"
 msgstr "Theme"
+
+msgid "no_databases_found"
+msgstr "No databases found"

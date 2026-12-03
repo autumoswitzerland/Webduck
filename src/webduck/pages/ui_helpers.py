@@ -47,7 +47,8 @@ def apply_dark_theme():
     if theme not in ("violet", "gray"):
         theme = "violet"
     ui.run_javascript(
-        f"document.documentElement.setAttribute('data-theme', '{theme}');"
+        f"localStorage.setItem('webduck-theme','{theme}');"
+        f"document.documentElement.setAttribute('data-theme','{theme}');"
     )
 
 
@@ -131,7 +132,8 @@ def make_header(_, page_title: str = ""):
                 new_theme = "gray" if current == "violet" else "violet"
                 nicegui_app.storage.user["theme"] = new_theme
                 ui.run_javascript(
-                    f"document.documentElement.setAttribute('data-theme', '{new_theme}');"
+                    f"localStorage.setItem('webduck-theme','{new_theme}');"
+                    f"document.documentElement.setAttribute('data-theme','{new_theme}');"
                 )
 
             with ui.button(on_click=_toggle_theme).props("flat round").classes("wd-lang-btn").tooltip(

@@ -103,6 +103,16 @@ def register():
                 ui.label(_("no_projects_found")).classes(
                     "text-caption q-mt-sm wd-text-dim"
                 )
+                return
+
+            has_databases = any(
+                ctx.storage.list_databases(p) for p in projects
+            )
+            if not has_databases:
+                ui.label(_("no_databases_found")).classes(
+                    "text-caption q-mt-sm wd-text-dim"
+                )
+                return
 
             def update_databases():
                 """Refresh the database dropdown when the project changes.
