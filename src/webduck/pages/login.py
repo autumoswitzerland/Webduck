@@ -60,6 +60,7 @@ def register():
             # -- Login card: icon + version title, credential fields, button
             with ui.card().style(
                 f"background: {BG_CARD}; padding: 20px 24px 20px 24px; border-radius: 14px;"
+                f" min-width: 308px;"
             ):
                 # -- Branding: icon centered above "WebDuck vX.Y.Z"
                 with ui.column().classes("items-center gap-2 w-full"):
