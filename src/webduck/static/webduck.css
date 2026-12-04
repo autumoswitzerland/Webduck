@@ -106,10 +106,12 @@ html {
     border-bottom: 1px solid #2a2a2a !important;
 }
 .q-drawer .q-item {
-    padding: 4px 12px !important;
-    margin: 1px 0 !important;
+    padding: 7px 12px !important;
+    margin: -2px 0 !important;
     border-radius: 6px !important;
     min-height: 32px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
 }
 .q-drawer .q-item:hover,
 .q-drawer .q-item:focus {
@@ -256,8 +258,14 @@ html {
 .wd-footer-sep-pipe { color: #444; }
 
 /* Header / Drawer chrome backgrounds (theme-aware) */
-.wd-header-bar { background: var(--wd-bg-chrome) !important; }
-.wd-drawer-bar { background: var(--wd-bg-chrome) !important; }
+.wd-header-bar {
+    background: var(--wd-bg-chrome) !important;
+    padding-right: calc(var(--nicegui-default-padding) - 2px) !important;
+}
+.wd-drawer-bar {
+    background: var(--wd-bg-chrome) !important;
+    align-items: stretch !important;
+}
 
 /* Common layout helpers */
 .wd-cursor-pointer { cursor: pointer; }
@@ -307,8 +315,16 @@ html {
 .wd-login-space { height: 0px; }
 .wd-login-username { margin-top: -4px; }
 .wd-login-actions { gap: 18px; padding-bottom: 2px; }
-.wd-login-btn {
-    background: #186078 !important;
+.q-btn.wd-login-btn,
+:root[data-theme="violet"] .q-btn.wd-login-btn {
+    background: #5e548e !important;
+    background-color: #5e548e !important;
+    color: #FFFFFF !important;
+    border-radius: 8px;
+}
+:root[data-theme="gray"] .q-btn.wd-login-btn {
+    background: #1f6285 !important;
+    background-color: #1f6285 !important;
     color: #FFFFFF !important;
     border-radius: 8px;
 }
@@ -460,14 +476,16 @@ html {
 .wd-browse-split {
     flex-wrap: nowrap !important;
 }
-/* 1180px desired content area minus ~48px nicegui-content horizontal padding. */
-@container (max-width: 1130px) {
+/* Break when the browse content area (right side) is <= 1000px.
+   Calibrated from measured .wd-browse-container width at breakpoint. */
+@container (max-width: 964px) {
     .wd-browse-split {
         flex-direction: column !important;
     }
     .wd-browse-split .wd-browse-tree {
         flex: 0 0 auto !important;
         width: 100% !important;
+        max-width: 100% !important;
     }
     .wd-browse-split .wd-browse-result {
         flex: 0 0 auto !important;
@@ -486,8 +504,35 @@ html {
     border: 1px solid #333333;
 }
 .wd-browse-tree-card {
-    flex: 0 0 20% !important;
-    min-height: 200px;
+    flex: 0 0 240px !important;
+    width: 240px;
+    max-width: 240px;
+    overflow-x: hidden;
+}
+/* Widen tree card on larger right-side widths.
+   Compensate ~150px for NiceGUI/column padding (same as stack breakpoint). */
+@container (min-width: 1131px) {
+    .wd-browse-tree-card {
+        flex: 0 0 280px !important;
+        width: 280px;
+        max-width: 280px;
+    }
+}
+@container (min-width: 1451px) {
+    .wd-browse-tree-card {
+        flex: 0 0 360px !important;
+        width: 360px;
+        max-width: 360px;
+    }
+}
+/* Wrap long object names inside the tree instead of growing the card. */
+.wd-browse-tree-card .q-tree__node-header-content,
+.wd-browse-tree-card .q-tree__label,
+.wd-browse-tree-card .q-tree__node-header {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
 }
 .wd-browse-result-card {
     flex: 1;

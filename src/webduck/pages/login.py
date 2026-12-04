@@ -113,7 +113,7 @@ def register():
                 # -- Action area: login button + language selector with fixed gap
                 with ui.column().classes("w-full wd-login-actions"):
                     ui.button(
-                        _("login_button"), on_click=handle_login
+                        _("login_button"), on_click=handle_login, color=None
                     ).classes("w-full wd-login-btn").props("unelevated")
 
                     lang_options = {

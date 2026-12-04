@@ -55,14 +55,17 @@ def apply_dark_theme():
 def do_logout():
     """Clear user session and redirect to the login page.
 
-    Preserves the explicit language preference, but clears all other
-    user-storage data (auth token, username, flash, etc.) to avoid
+    Preserves the explicit language and theme preferences, but clears all
+    other user-storage data (auth token, username, flash, etc.) to avoid
     keeping an authenticated session cache.
     """
     language = nicegui_app.storage.user.get("language")
+    theme = nicegui_app.storage.user.get("theme")
     nicegui_app.storage.user.clear()
     if language:
         nicegui_app.storage.user["language"] = language
+    if theme in ("violet", "gray"):
+        nicegui_app.storage.user["theme"] = theme
     ui.navigate.to("/login")
 
 
@@ -111,40 +114,39 @@ def make_header(_, page_title: str = ""):
         with ui.row().classes("items-center gap-2"):
             from webduck.i18n import get_language_name, get_supported_languages
 
-            with ui.button().props("flat round").classes("wd-lang-btn"):
-                ui.icon("language").classes("wd-text-muted-icon")
-                with ui.menu().props('anchor="bottom right" self="top right"').classes(
-                    "wd-lang-menu"
+            with ui.row().classes("items-center gap-0"):
+                with ui.button().props("flat round").classes("wd-lang-btn"):
+                    ui.icon("language").classes("wd-text-muted-icon")
+                    with ui.menu().props('anchor="bottom right" self="top right"').classes(
+                        "wd-lang-menu"
+                    ):
+                        for code in get_supported_languages():
+                            lang_code = code
+
+                            def _set_lang(c=lang_code):
+                                nicegui_app.storage.user["language"] = c
+                                ui.navigate.reload()
+
+                            ui.menu_item(get_language_name(code), on_click=_set_lang).classes(
+                                "wd-lang-menu-item"
+                            )
+
+                def _toggle_theme():
+                    current = nicegui_app.storage.user.get("theme", "violet")
+                    new_theme = "gray" if current == "violet" else "violet"
+                    nicegui_app.storage.user["theme"] = new_theme
+                    ui.run_javascript(
+                        f"localStorage.setItem('webduck-theme','{new_theme}');"
+                        f"document.documentElement.setAttribute('data-theme','{new_theme}');"
+                    )
+
+                with ui.button(on_click=_toggle_theme).props("flat round").classes("wd-lang-btn").tooltip(
+                    _("theme")
                 ):
-                    for code in get_supported_languages():
-                        lang_code = code
+                    ui.icon("palette").classes("wd-text-muted-icon")
 
-                        def _set_lang(c=lang_code):
-                            nicegui_app.storage.user["language"] = c
-                            ui.navigate.reload()
-
-                        ui.menu_item(get_language_name(code), on_click=_set_lang).classes(
-                            "wd-lang-menu-item"
-                        )
-
-            def _toggle_theme():
-                current = nicegui_app.storage.user.get("theme", "violet")
-                new_theme = "gray" if current == "violet" else "violet"
-                nicegui_app.storage.user["theme"] = new_theme
-                ui.run_javascript(
-                    f"localStorage.setItem('webduck-theme','{new_theme}');"
-                    f"document.documentElement.setAttribute('data-theme','{new_theme}');"
-                )
-
-            with ui.button(on_click=_toggle_theme).props("flat round").classes("wd-lang-btn").tooltip(
-                _("theme")
-            ):
-                ui.icon("palette").classes("wd-text-muted-icon")
-
-            ui.button(
-                icon="menu",
-                on_click=_toggle_drawer,
-            ).props("outline color=grey").classes("border-button")
+                with ui.button(on_click=_toggle_drawer).props("flat round").classes("wd-lang-btn"):
+                    ui.icon("menu").classes("wd-text-muted-icon")
 
 
 def make_drawer(_):

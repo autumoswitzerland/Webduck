@@ -289,4 +289,4 @@ tests/test_user_prefs.py   PASS  test_inserts_newest_first
 
   263/263 tests passed
 
-======================== 263 passed in 74.77s (0:01:14) ========================
+======================== 263 passed in 77.35s (0:01:17) ========================

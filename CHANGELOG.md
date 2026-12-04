@@ -16,6 +16,8 @@ This is a convenience and X-Mas release focused on internationalization and UI p
 - **Language switcher in header**: Logged-in users can switch the UI language
   from the header menu without logging out. The selected language is stored in
   the user session and the page reloads to apply translations consistently.
+- **Theme toggle**: A header button switches between violet (default) and gray
+  UI themes. The selection is persisted in user storage.
 - **Keyboard shortcut help in SQL editor**: A small keyboard button opens a
   shortcut dialog (Alt+Enter, Alt+Up/Down) while keeping the existing inline
   hint.
