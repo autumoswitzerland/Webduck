@@ -434,6 +434,11 @@ html {
     border-radius: 8px;
     overflow: hidden;
 }
+.wd-query-editor .q-field__native,
+.wd-query-editor textarea,
+.query-history-entry {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+}
 .wd-history-item-row {
     padding: 2px 4px;
     border-radius: 4px;

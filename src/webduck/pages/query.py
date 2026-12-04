@@ -201,7 +201,7 @@ def register():
             )
             sql_input = ui.textarea(
                 placeholder="SELECT * FROM table_name",
-            ).classes("w-full")
+            ).classes("w-full wd-query-editor")
 
             # ── Query history panel ────────────────────────────
             # Expandable list of the user's last successful queries for
