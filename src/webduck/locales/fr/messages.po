@@ -398,7 +398,7 @@ msgid "all_rows_shown"
 msgstr "Toutes les lignes affichées"
 
 msgid "total_rows"
-msgstr "Total des lignes"
+msgstr "%d lignes au total"
 
 msgid "updated"
 msgstr "Mis à jour"
@@ -557,3 +557,6 @@ msgstr "Thème"
 
 msgid "no_databases_found"
 msgstr "Aucune base de données trouvée"
+
+msgid "editable"
+msgstr "Modifiable"

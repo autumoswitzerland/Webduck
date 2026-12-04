@@ -534,6 +534,18 @@ html {
     word-break: break-word;
     white-space: normal;
 }
+/* Highlight the selected object in the browse tree. */
+.wd-browse-tree-card .q-tree__node--selected > .q-tree__node-header,
+.wd-browse-tree-card .q-tree__node--selected .q-tree__node-header,
+.wd-browse-tree-card .q-tree__node-header--selected {
+    background: rgba(255, 213, 79, 0.12) !important;
+    box-shadow: inset 3px 0 0 #FFD54F !important;
+    border-radius: 4px;
+}
+.wd-browse-tree-card .q-tree__node--selected .q-tree__node-header-content,
+.wd-browse-tree-card .q-tree__node--selected .q-tree__icon {
+    color: #FFE082 !important;
+}
 .wd-browse-result-card {
     flex: 1;
     min-width: 0;

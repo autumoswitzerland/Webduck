@@ -117,6 +117,59 @@ def _ensure_mo_files() -> None:
             pass
 
 
+class _SafeI18nStr(str):
+    """String subclass that catches formatting errors in translated strings.
+
+    On format failure, logs a warning and falls back to formatting the
+    original msgid; if that also fails, returns a plain readable fallback.
+    """
+
+    def __new__(cls, value: str, msgid: str, lang: str) -> "_SafeI18nStr":
+        obj = super().__new__(cls, value)
+        obj._msgid = msgid
+        obj._lang = lang
+        return obj
+
+    def _fallback(self, args: object) -> str:
+        from webduck.logging import log_warning
+
+        log_warning(
+            f"i18n format error: lang={self._lang} msgid={self._msgid!r} "
+            f"msgstr={str(self)!r} args={args!r}"
+        )
+        try:
+            return self._msgid % args
+        except Exception:
+            if isinstance(args, tuple):
+                return f"{self._msgid}: {', '.join(map(str, args))}"
+            return f"{self._msgid}: {args}"
+
+    def __mod__(self, args: object) -> str:
+        try:
+            return str.__mod__(self, args)
+        except TypeError:
+            return self._fallback(args)
+
+    def format(self, *args: object, **kwargs: object) -> str:
+        try:
+            return str.format(self, *args, **kwargs)
+        except (TypeError, KeyError, IndexError, ValueError):
+            from webduck.logging import log_warning
+
+            log_warning(
+                f"i18n format error: lang={self._lang} msgid={self._msgid!r} "
+                f"msgstr={str(self)!r} args={args!r} kwargs={kwargs!r}"
+            )
+            try:
+                return self._msgid.format(*args, **kwargs)
+            except Exception:
+                if args:
+                    return f"{self._msgid}: {', '.join(map(str, args))}"
+                if kwargs:
+                    return f"{self._msgid}: {kwargs}"
+                return self._msgid
+
+
 def get_translator(language: str | None = None) -> Callable[[str], str]:
     """Get a translation function for the specified language.
 
@@ -151,7 +204,10 @@ def get_translator(language: str | None = None) -> Callable[[str], str]:
         # No translation file found — fall back to English identity
         translation = gettext.NullTranslations()
 
-    return translation.gettext
+    def _translate(msgid: str) -> str:
+        return _SafeI18nStr(translation.gettext(msgid), msgid, language)
+
+    return _translate
 
 
 def get_user_translator() -> Callable[[str], str]:

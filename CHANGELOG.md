@@ -5,9 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.2.0] - 2026-12-02
+## [2.2.0] - 2026-12-06
 
-This is a convenience and X-Mas release focused on internationalization and UI polish.
+This is a convenience and X-Mas release focused on internationalization, UI
+polish, and small fixes.
 
 ### Added
 - **Full UI translations for French, Italian, and Spanish**: New `fr`, `it`,
@@ -43,6 +44,14 @@ This is a convenience and X-Mas release focused on internationalization and UI p
   WebDuck always takes the actual version from the package/`pyproject.toml`.
 
 ### Fixed
+- **Browse inline editing**: Parameterized column types such as `DECIMAL(12,2)`
+  and `VARCHAR(n)` are now editable. Decimal input accepts both `.` and `,`
+  (comma is normalized before saving).
+- **i18n format fallback**: Broken translation format strings no longer break
+  the UI. On formatting errors, WebDuck logs a warning and falls back to the
+  default `msgid` formatted with the same arguments (or a plain fallback).
+- **Translated row count**: Fixed missing `%d` placeholders in Italian,
+  Spanish, and French `total_rows` translations that caused a browse error.
 - **Browse object labels**: The object detail header in Browse now shows
   translated singular type labels (e.g. `Tabelle: ...` / `Table: ...`) aligned
   with the object tree terminology.

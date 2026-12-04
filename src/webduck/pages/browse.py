@@ -172,6 +172,7 @@ def register():
             ``duckdb_*()`` table function.  Results are grouped under
             typed parent nodes with appropriate icons.
             """
+            tree_ref = [None]
             tree_container.clear()
             result_container.clear()
 
@@ -294,6 +295,8 @@ def register():
                     if "/" not in node_id:
                         return
                     obj_type, name = node_id.split("/", 1)
+                    if tree_ref[0]:
+                        tree_ref[0].select(node_id)
                     result_container.clear()
 
                     proj = project_select.value
@@ -307,11 +310,16 @@ def register():
                             "sequences": _("sequence"),
                             "macros": _("macro"),
                         }
-                        ui.label(
-                            f"{obj_labels.get(obj_type, obj_type)}: {name}"
-                        ).classes(
-                            "text-h6 q-mb-sm wd-text-yellow"
-                        )
+                        with ui.row().classes("items-center gap-2 q-mb-sm"):
+                            ui.label(
+                                f"{obj_labels.get(obj_type, obj_type)}: {name}"
+                            ).classes("text-h6 wd-text-yellow")
+                            if obj_type == "tables":
+                                _pa = ctx.project_auth or ProjectAuth(ctx.storage.data_dir)
+                                if not _pa.is_database_write_protected(proj, db):
+                                    ui.icon("edit").classes(
+                                        "wd-text-muted-icon"
+                                    ).tooltip(_("editable"))
 
                         # ── Tables & Views: paginated row display ─────
                         if obj_type in ("tables", "views"):
@@ -646,9 +654,10 @@ def register():
                                             type="warning",
                                         )
                                         return
-                                    ct = col_types[cn]
+                                    ct_raw = col_types[cn]
+                                    ct_base = ct_raw.split("(")[0].upper().strip()
                                     # Only allow editing types in the whitelist.
-                                    if ct not in _VALID_CAST:
+                                    if ct_base not in _VALID_CAST:
                                         ui.notification(
                                             "Column type not "
                                             "editable",
@@ -691,6 +700,10 @@ def register():
                                                 if nv == ov:
                                                     dlg.close()
                                                     return
+                                                # Normalize decimal comma for numeric float types.
+                                                if ct_base in ("DOUBLE", "FLOAT", "DECIMAL"):
+                                                    nv = nv.replace(",", ".")
+
                                                 import re as _re
                                                 _ok = True
                                                 int_types = (
@@ -704,7 +717,7 @@ def register():
                                                     "FLOAT",
                                                     "DECIMAL",
                                                 )
-                                                if ct in int_types:
+                                                if ct_base in int_types:
                                                     _ok = (
                                                         _re.fullmatch(
                                                             r"-?\d+",
@@ -712,7 +725,7 @@ def register():
                                                         )
                                                         is not None
                                                     )
-                                                elif ct in float_types:
+                                                elif ct_base in float_types:
                                                     _ok = (
                                                         _re.fullmatch(
                                                             r"-?\d+"
@@ -721,7 +734,7 @@ def register():
                                                         )
                                                         is not None
                                                     )
-                                                elif ct == "BOOLEAN":
+                                                elif ct_base == "BOOLEAN":
                                                     _ok = (
                                                         nv.lower()
                                                         in (
@@ -731,7 +744,7 @@ def register():
                                                             "0",
                                                         )
                                                     )
-                                                elif ct == "DATE":
+                                                elif ct_base == "DATE":
                                                     _ok = (
                                                         _re.fullmatch(
                                                             r"\d{4}"
@@ -741,7 +754,7 @@ def register():
                                                         )
                                                         is not None
                                                     )
-                                                elif ct == "TIMESTAMP":
+                                                elif ct_base == "TIMESTAMP":
                                                     _ok = (
                                                         _re.fullmatch(
                                                             r"\d{4}"
@@ -759,7 +772,7 @@ def register():
                                                         _(
                                                             "invalid_value"
                                                         )
-                                                        % (nv, ct),
+                                                        % (nv, ct_raw),
                                                         type="warning",
                                                     )
                                                     return
@@ -768,7 +781,7 @@ def register():
                                                     f'UPDATE "{name}"'
                                                     f' SET "{cn}"'
                                                     f" = CAST(?"
-                                                    f" AS {ct})"
+                                                    f" AS {ct_raw})"
                                                     f' WHERE'
                                                     f' "{pk_col}"'
                                                     f" = ?"
@@ -944,10 +957,11 @@ def register():
                             )
 
                 # Render the NiceGUI tree widget with on_select callback.
-                ui.tree(
+                tree = ui.tree(
                     list(tree_data.values()),
                     on_select=on_tree_click,
                 ).classes("q-tree--dense wd-text-soft wd-fs-85")
+                tree_ref[0] = tree
 
         # Rebuild the tree whenever the project or database changes.
         project_select.on_value_change(load_tree)

@@ -570,3 +570,6 @@ msgstr "Farbschema"
 
 msgid "no_databases_found"
 msgstr "Keine Datenbanken gefunden"
+
+msgid "editable"
+msgstr "Bearbeitbar"

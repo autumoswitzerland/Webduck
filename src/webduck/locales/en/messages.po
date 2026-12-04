@@ -570,3 +570,6 @@ msgstr "Theme"
 
 msgid "no_databases_found"
 msgstr "No databases found"
+
+msgid "editable"
+msgstr "Editable"
