@@ -169,10 +169,6 @@ def register():
                 ui.label(_("sql_queries")).classes(
                     "text-h5 wd-text-yellow-light"
                 )
-                ui.label(_("sql_editor_hint")).classes(
-                    "text-caption wd-text-hint"
-                )
-
                 with ui.dialog() as shortcuts_dialog, ui.card().classes(
                     "wd-shortcuts-card"
                 ):
@@ -195,6 +191,10 @@ def register():
                     on_click=shortcuts_dialog.open,
                 ).props("flat round dense").tooltip(_("keyboard_shortcuts")):
                     ui.icon("keyboard").classes("wd-text-muted-icon")
+
+                ui.label(_("sql_editor_hint")).classes(
+                    "text-caption wd-text-hint"
+                )
 
             ui.label("SQL").classes(
                 "text-caption text-bold q-mb-xs"
