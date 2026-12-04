@@ -151,7 +151,7 @@ html {
 .query-history-entry {
     cursor: pointer;
     color: #E0E0E0;
-    font-size: 0.85em;
+    font-size: 1em;
     white-space: nowrap;
     padding: 0.2rem 0.2rem 0.2rem 0.2rem;
     overflow: hidden;
